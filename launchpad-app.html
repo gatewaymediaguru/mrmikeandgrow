@@ -68,6 +68,17 @@
     <h3 style="margin-top:22px" id="statsTitle">My Five Powers</h3>
     <p class="muted" id="statsHelp"></p>
     <div id="stats"></div>
+    <div id="llRank" hidden>
+    <h3 style="margin-top:22px">Rank and title</h3>
+    <p class="muted" id="titleLine" style="font-weight:800"></p>
+    <label class="f" for="hCohorts">Launch Lab cohorts completed (counting the current one)</label>
+    <input class="t" id="hCohorts" type="number" inputmode="numeric" min="1" max="12" value="1">
+    <label class="f" for="hCaptain">Captain (by nomination, open from 2-Star Gold)</label>
+    <select class="t" id="hCaptain"></select>
+    <p class="f" style="margin-bottom:4px">Leadership sub-titles (by nomination)</p>
+    <div class="chips" id="hSubs"></div>
+    <p class="src">Your XP rank grows slowly: Initiate, Builder at 150 XP, Anchor at 350, Vanguard at 600, Apex at 900, Prime at 1,300. Stars come from coming back: your second cohort earns 1-Star Gold. Platinum restarts the star count. A Captain keeps the title.</p>
+  </div>
     <label class="f" for="hGifts">What I'm good at (one per line)</label>
     <textarea class="t" id="hGifts" placeholder="Drawing&#10;Making people laugh&#10;Fixing my bike"></textarea>
     <div class="row" style="margin-top:16px"><button class="b acc" id="saveHero" type="button">Save hero</button><button class="b soft" id="delHero" type="button">Remove this hero</button><span id="heroMsg" class="muted" role="status"></span></div>
@@ -146,7 +157,12 @@
 const KEY='mmag.herohud.v1';
 const POWERS=[['Discovery','I ask questions and try new things.'],['Shield','I help keep myself and others safe and calm.'],['Builder','I make, fix and finish things.'],['Voice','I speak up with kind, brave words.'],['Anchor','I keep my promises and show up.']];
 const STATS=[['Ignition Potential','How easily I start without being pushed.'],['Target Acquisition','How well I choose a goal and lock in on it.'],['Aura','How my presence lifts the people around me.'],['Core Build','The skills and knowledge I\'m stacking.'],['Resilience','How I bounce back after a miss.']];
-const STARS=[[0,'Getting started'],[100,'1-Star Gold'],[240,'2-Star Gold'],[440,'3-Star Gold'],[700,'1-Star Platinum'],[1000,'2-Star Platinum'],[1400,'3-Star Platinum']];
+const RANKS=[[0,'Initiate'],[150,'Builder'],[350,'Anchor'],[600,'Vanguard'],[900,'Apex'],[1300,'Prime']];
+const STARS=['No Star yet','1-Star Gold','2-Star Gold','3-Star Gold','1-Star Platinum','2-Star Platinum','3-Star Platinum'];
+const CAPTAIN=['Not a Captain','Captain I','Captain II','Captain III'];
+const SUBS=['Truth Keeper','Steady Hand','Architect','Room Setter','Standard Bearer','Comeback','Mentor'];
+const starOf=c=>STARS[Math.max(0,Math.min(6,(+c||1)-1))];
+function titleOf(h){const t=total(h);let r=RANKS[0];RANKS.forEach(x=>{if(t>=x[0])r=x});const parts=[];if(h.captain)parts.push(CAPTAIN[h.captain]);parts.push(starOf(h.cohorts));parts.push(r[1]);return parts.join(' · ')+((h.subs||[]).length?' — '+h.subs.join(', '):'')}
 const METERS=[['Focus','Can I lock in?'],['Energy','How full is my tank?'],['Mood','How do I feel?'],['Confidence','Do I believe I can?'],['Calm','How steady am I?']];
 const BUFFS=['Slept well','Ate breakfast','Moved my body','Someone cheered me on','Finished something'];
 const DEBUFFS=['Tired','Hungry','Worried','Rushed','Big feelings'];
@@ -156,7 +172,7 @@ let db;
 function load(){try{db=JSON.parse(localStorage.getItem(KEY))}catch(e){db=null}
   if(!db||!db.heroes||!db.heroes.length){db={cur:0,heroes:[newHero('My hero')]}}
   if(db.cur>=db.heroes.length)db.cur=0}
-function newHero(n){return{name:n,path:'bs',word:'',stats:[0,0,0,0,0],gifts:'',ledger:[],rewards:[],hud:{},meetings:[]}}
+function newHero(n){return{name:n,path:'bs',word:'',stats:[0,0,0,0,0],gifts:'',ledger:[],rewards:[],hud:{},meetings:[],cohorts:1,captain:0,subs:[]}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(db));return true}catch(e){return false}}
 const H=()=>db.heroes[db.cur];
 const $=id=>document.getElementById(id);
@@ -182,8 +198,14 @@ function week(){const h=H(),out=[];const d=new Date();d.setDate(d.getDate()-6);
 $('saveHud').onclick=()=>{H().hud[today()]=hudDraft;$('hudMsg').textContent=save()?'Saved.':'This browser would not save. Try a backup file.';week()};
 
 /* Hero */
-function renderHero(){const h=H();$('hName').value=h.name;$('hPath').value=h.path;$('hWord').value=h.word;$('hGifts').value=h.gifts;statsUI()}
-function statsUI(){const h=H(),bs=$('hPath').value==='bs',list=bs?POWERS:STATS;
+function renderHero(){const h=H();$('hName').value=h.name;$('hPath').value=h.path;$('hWord').value=h.word;$('hGifts').value=h.gifts;
+  $('hCohorts').value=h.cohorts||1;$('hCaptain').innerHTML=CAPTAIN.map((c,i)=>`<option value="${i}"${i===(h.captain||0)?' selected':''}>${c}</option>`).join('');
+  h.subs=h.subs||[];chips('hSubs',SUBS,h.subs);statsUI()}
+function rankUI(){const h=H(),ll=$('hPath').value==='ll';$('llRank').hidden=!ll;
+  const ok=(+$('hCohorts').value||1)>=3;$('hCaptain').disabled=!ok&&!(h.captain>0);
+  $('titleLine').textContent=titleOf(Object.assign({},h,{cohorts:+$('hCohorts').value||1,captain:+$('hCaptain').value||0}))}
+$('hCohorts').oninput=rankUI;$('hCaptain').onchange=rankUI;
+function statsUI(){const h=H(),bs=$('hPath').value==='bs',list=bs?POWERS:STATS;rankUI();
   $('statsTitle').textContent=bs?'My Five Powers':'My Five Stats';
   $('hWordLbl').textContent=bs?'One word for the hero I\'m becoming':'My hero\'s mission in one sentence';
   $('statsHelp').textContent=bs?'How strong does each Power feel today? 1 means just waking up; 5 means it\'s already shining. This is a starting point, not a grade.':'Rate yourself honestly from 1 to 5. Then ask your Guild Master; where your ratings differ is the best conversation you\'ll have this week.';
@@ -191,7 +213,7 @@ function statsUI(){const h=H(),bs=$('hPath').value==='bs',list=bs?POWERS:STATS;
   list.forEach(([n,q],i)=>{const r=document.createElement('div');r.className='meter';r.innerHTML=`<div class="name">${n}<small>${q}</small></div>`;
     const pick=v=>{h.stats[i]=v;r.replaceChild(dots(n,v,pick),r.lastChild)};r.appendChild(dots(n,h.stats[i],pick));box.appendChild(r)})}
 $('hPath').onchange=statsUI;
-$('saveHero').onclick=()=>{const h=H();h.name=$('hName').value.trim()||h.name;h.path=$('hPath').value;h.word=$('hWord').value;h.gifts=$('hGifts').value;$('heroMsg').textContent=save()?'Saved.':'Not saved.';heroSel();renderLedger()};
+$('saveHero').onclick=()=>{const h=H();h.name=$('hName').value.trim()||h.name;h.path=$('hPath').value;h.word=$('hWord').value;h.gifts=$('hGifts').value;h.cohorts=Math.max(1,+$('hCohorts').value||1);h.captain=+$('hCaptain').value||0;$('heroMsg').textContent=save()?'Saved.':'Not saved.';heroSel();renderLedger()};
 $('delHero').onclick=()=>{if(db.heroes.length<2){$('heroMsg').textContent='Add another hero first; one hero always stays.';return}
   if($('delHero').dataset.sure!=='1'){$('delHero').dataset.sure='1';$('delHero').textContent='Tap again to remove';return}
   db.heroes.splice(db.cur,1);db.cur=0;save();$('delHero').dataset.sure='';$('delHero').textContent='Remove this hero';all()};
@@ -201,8 +223,8 @@ function total(h){return h.ledger.reduce((a,e)=>a+e.xp,0)}
 function renderLedger(){const h=H(),t=total(h),bs=h.path==='bs';
   $('lStat').innerHTML=(bs?POWERS:STATS).map(p=>`<option>${p[0]}</option>`).join('');
   $('xpTotal').textContent=t;
-  let cur=STARS[0],nxt=null;for(let i=0;i<STARS.length;i++){if(t>=STARS[i][0]){cur=STARS[i];nxt=STARS[i+1]||null}}
-  $('rankText').textContent=bs?'Every 20 XP shades a box on the XP Track.':(nxt?`${cur[1]} · ${nxt[0]-t} XP to ${nxt[1]}`:`${cur[1]} · top of the Star Ladder`);
+  let cur=RANKS[0],nxt=null;for(let i=0;i<RANKS.length;i++){if(t>=RANKS[i][0]){cur=RANKS[i];nxt=RANKS[i+1]||null}}
+  $('rankText').textContent=bs?'Every 20 XP shades a box on the XP Track.':(nxt?`${titleOf(h)} · ${nxt[0]-t} XP to ${nxt[1]}`:`${titleOf(h)} · Prime is the final rank`);
   $('rankBar').style.width=(bs?Math.min(100,(t%200)/2):(nxt?Math.round((t-cur[0])/(nxt[0]-cur[0])*100):100))+'%';
   if(bs){const c={};h.ledger.forEach(e=>c[e.stat]=(c[e.stat]||0)+1);
     $('powerBoxes').innerHTML='<p class="muted" style="margin:6px 0">Born Super: five offers showing a Power earns that Power. Earn all five to be Commissioned.</p>'+POWERS.map(([n])=>{const k=Math.min(5,c[n]||0);return`<div class="row" style="gap:8px;margin:4px 0"><span style="width:7em;font-weight:800">${n}</span><span aria-label="${k} of 5">${'■'.repeat(k)}${'□'.repeat(5-k)}</span>${k>=5?'<span class="tag">Earned</span>':''}</div>`}).join('')}
