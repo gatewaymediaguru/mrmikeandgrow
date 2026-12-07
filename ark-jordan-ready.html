@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home Ready: Ark Jordan family tools | Mr. Mike and Grow</title>
+<meta name="description" content="Free Ark Jordan household tools: the 7 Pillars Check-up, a 72-hour supply calculator, and a go-bag packing list for one person or a whole family, with every number sourced.">
+<meta property="og:title" content="Home Ready: Ark Jordan family tools | Mr. Mike and Grow">
+<meta property="og:description" content="Free Ark Jordan household tools: the 7 Pillars Check-up, a 72-hour supply calculator, and a go-bag packing list for one person or a whole family, with every number sourced.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://gatewaymediaguru.github.io/mrmikeandgrow/assets/signature.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body class="aj">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site"><div class="wrap">
+  <a class="brand" href="index.html">Mr. Mike <span>and Grow</span></a>
+  <button class="menu-btn" aria-expanded="false" aria-controls="nav" onclick="var n=document.getElementById('nav');var o=n.classList.toggle('open');this.setAttribute('aria-expanded',o)">Menu</button>
+  <nav class="main" id="nav" aria-label="Main"><ul><li><a href="index.html">Home</a></li><li><a href="blog.html">Blog</a></li><li><a href="shop.html">Shop</a></li><li><a href="tools.html" aria-current=page>Free tools</a></li><li><a href="about.html">About</a></li><li><a href="in-the-air.html">In The Air</a></li><li><a href="gateway-mogul-media.html">Gateway Mogul Media</a></li></ul></nav>
+</div></header>
+<main id="main">
+<div class="app">
+  <p class="eyebrow">Ark Jordan · free household tools</p>
+  <h1>Home Ready</h1>
+  <p class="muted">Calm, practical tools for being ready before you have to be. Everything saves on this device only, and nothing is sent anywhere.</p>
+
+  <div class="tabs noprint" role="tablist" aria-label="Home Ready tools">
+    <button role="tab" data-tab="pillars" aria-selected="true">7 Pillars Check-up</button>
+    <button role="tab" data-tab="supply" aria-selected="false">72-Hour Supply</button>
+    <button role="tab" data-tab="bag" aria-selected="false">Go Bag Packer</button>
+  </div>
+
+  <!-- 7 PILLARS -->
+  <section class="panel" id="p-pillars" role="tabpanel">
+    <h2>The 7 Pillars Check-up</h2>
+    <p class="muted">14 quick questions, two for each pillar. Answer as a household. It takes about three minutes.</p>
+    <form id="pq"></form>
+    <div class="row"><button class="b acc" id="pGo" type="button">See our household picture</button></div>
+    <div id="pOut" style="margin-top:16px" aria-live="polite"></div>
+  </section>
+
+  <!-- SUPPLY -->
+  <section class="panel" id="p-supply" role="tabpanel" hidden>
+    <h2>72-Hour Supply Calculator</h2>
+    <p class="muted">How much water and food your household needs on hand, based on official guidance.</p>
+    <div class="row" style="gap:12px">
+      <div style="flex:1;min-width:120px"><label class="f" for="sP">People</label><input class="t" id="sP" type="number" inputmode="numeric" min="1" value="4"></div>
+      <div style="flex:1;min-width:120px"><label class="f" for="sPets">Pets</label><input class="t" id="sPets" type="number" inputmode="numeric" min="0" value="0"></div>
+      <div style="flex:1;min-width:150px"><label class="f" for="sD">Days</label><select class="t" id="sD"><option value="3" selected>3 days (minimum)</option><option value="7">7 days</option><option value="14">14 days</option></select></div>
+      <div style="flex:1;min-width:150px"><label class="f" for="sU">Guidance</label><select class="t" id="sU"><option value="us">United States (gallons)</option><option value="ca">Canada (litres)</option></select></div>
+    </div>
+    <div id="sOut" style="margin-top:18px"></div>
+    <h3 style="margin-top:22px">Know these</h3>
+    <ul class="clean">
+      <li>A closed refrigerator keeps food safe for up to about 4 hours. A full freezer holds about 48 hours, and a half-full one about 24. <span class="src">(CDC; FoodSafety.gov)</span></li>
+      <li>If water may be unsafe, bring it to a rolling boil for at least 1 minute, then let it cool. <span class="src">(Ready.gov)</span></li>
+      <li>No way to boil? Use 8 drops of unscented household bleach per gallon of clear water, or 16 per gallon if it's cloudy. <span class="src">(University of Florida IFAS Extension)</span></li>
+      <li>A tank water heater holds about 30 to 80 gallons (115 to 300 L) of usable water. Turn off its power or gas and the supply valve first. <span class="src">(FEMA)</span></li>
+      <li>Run generators outdoors, more than 20 feet (about 6 m) from doors, windows and vents. Never run one in a home, garage or carport, even with the doors open. <span class="src">(CDC)</span></li>
+    </ul>
+  </section>
+
+  <!-- GO BAG -->
+  <section class="panel" id="p-bag" role="tabpanel" hidden>
+    <h2>Go Bag Packer</h2>
+    <p class="muted">A packing list sized for one person up to your whole family. Tick items off as you pack; your checks are saved on this device. Ready.gov suggests keeping the kit in one or two easy-to-carry containers, such as plastic bins or a duffel bag.</p>
+    <div class="row" style="gap:12px">
+      <div style="flex:1;min-width:110px"><label class="f" for="gA">Adults</label><input class="t" id="gA" type="number" inputmode="numeric" min="0" value="1"></div>
+      <div style="flex:1;min-width:110px"><label class="f" for="gK">Children</label><input class="t" id="gK" type="number" inputmode="numeric" min="0" value="0"></div>
+      <div style="flex:1;min-width:110px"><label class="f" for="gI">Babies</label><input class="t" id="gI" type="number" inputmode="numeric" min="0" value="0"></div>
+      <div style="flex:1;min-width:110px"><label class="f" for="gPet">Pets</label><input class="t" id="gPet" type="number" inputmode="numeric" min="0" value="0"></div>
+    </div>
+    <label class="check" style="border:0"><input type="checkbox" id="gMed"> Someone takes daily medicine or uses medical equipment</label>
+    <div class="row noprint" style="margin:8px 0 4px"><button class="b soft" id="gClear" type="button">Clear checks</button><span id="gCount" class="muted"></span></div>
+    <div id="gList"></div>
+    <p class="src" style="margin-top:14px">List adapted from Ready.gov "Build a Kit" (Basic Disaster Supplies Kit and Additional Emergency Supplies) and Ready.gov guidance on pets. Water: 1 gallon (about 4 L) per person per day, for at least 3 days.</p>
+  </section>
+
+  <div class="panel noprint" style="margin-top:18px">
+    <p style="margin:0">Want to go deeper, one pillar at a time? <a href="shop.html">See The 7 Pillars Workbook</a>.</p>
+    <p class="src" style="margin:8px 0 0">These tools give general guidance, not professional or emergency advice. Check with your local emergency office for what fits where you live. Some local agencies recommend keeping 7 to 14 days of supplies.</p>
+  </div>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+/* 7 Pillars */
+const P=[
+ ['Water',['Everyone over age 8 knows where our main water shutoff is and has practiced closing it.','We have at least three days of water stored for everyone in the house.'],['Walk to your main water shutoff together. Everyone over age 8 practices shutting it off.','Work out your household\'s 72-hour water supply and store it (use the 72-Hour Supply tab).']],
+ ['Food',['We know what is in our pantry and about how many days it would last.','We could cook a full meal from pantry items without a store trip.'],['Audit your pantry: list everything you have and how long it would last.','Cook one complete meal from scratch using only pantry items.']],
+ ['Shelter',['Our smoke and carbon monoxide alarms were tested this month.','We have a fire escape plan with two ways out of every room, and we have practiced it.'],['Test every smoke alarm and carbon monoxide alarm in your home.','Draw a fire escape plan with two exits from every room, and practice it.']],
+ ['Energy',['We have read our utility bill together and know our biggest energy users.','We have a plan for 24 hours without grid electricity.'],['Read your last utility bill together, line by line, and find your three biggest energy users.','Plan 24 hours with no grid electricity: what would your household do?']],
+ ['Economics',['We have listed every monthly expense together.','We have a savings goal that happens automatically, even if it is small.'],['List every monthly expense together: no hiding, no shame.','Set a household savings goal, even a small weekly amount, and automate it.']],
+ ['Family',['We have a household agreement about what we expect of each other.','We have a weekly connection ritual, like a dinner, walk or game.'],['Write a Household Agreement together: what this family expects of each member.','Plan one weekly connection ritual: dinner, walk, game, anything consistent.']],
+ ['Community',['We know our nearest neighbors by name, including anyone older or living alone.','Our household has offered a skill or help to a neighbor this season.'],['Map your community: who are your nearest neighbors by name? Who is older, has young children, or lives alone?','Find one skill your household has that a neighbor needs, and offer it.']]];
+const OPTS=[['Yes',2],['Partly',1],['Not yet',0]];
+let qi=0;$('pq').innerHTML=P.map(([name,qs])=>`<fieldset style="border:0;padding:0;margin:0 0 6px"><legend><h3 style="margin:14px 0 4px">${name}</h3></legend>${qs.map(q=>{const i=qi++;return`<div class="q"><p style="font-weight:400">${q}</p><div class="chips">${OPTS.map(([t,v])=>`<label style="display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:999px;padding:8px 14px;min-height:44px;background:#fff"><input type="radio" name="pq${i}" value="${v}">${t}</label>`).join('')}</div></div>`}).join('')}</fieldset>`).join('');
+const saved=store.get('mmag.ajready.pillars',null);
+if(saved)saved.forEach((v,i)=>{if(v!==null){const r=document.querySelector(`input[name=pq${i}][value="${v}"]`);if(r)r.checked=true}});
+$('pGo').onclick=()=>{const ans=[];for(let i=0;i<14;i++){const c=document.querySelector(`input[name=pq${i}]:checked`);ans.push(c?+c.value:null)}
+  if(ans.filter(v=>v!==null).length<7){$('pOut').innerHTML='<p class="muted">Answer at least half the questions first.</p>';return}
+  store.set('mmag.ajready.pillars',ans);
+  const sc=P.map((p,k)=>{const a=ans[k*2]??0,b=ans[k*2+1]??0;return{name:p[0],score:a+b,first:(ans[k*2]??0)<2?p[2][0]:p[2][1]}});
+  const total=sc.reduce((a,s)=>a+s.score,0);const weak=sc.slice().sort((a,b)=>a.score-b.score)[0];const strong=sc.slice().sort((a,b)=>b.score-a.score)[0];
+  $('pOut').innerHTML=`<div class="result"><p class="eyebrow">Your household picture</p><p class="big">${total} / 28</p>
+   ${sc.map(s=>`<div class="row" style="gap:10px;margin:6px 0"><span style="width:7.5em;font-weight:800">${s.name}</span><div class="bar" style="flex:1;min-width:100px" aria-label="${s.score} of 4"><i style="width:${s.score*25}%"></i></div><span class="muted">${s.score}/4</span></div>`).join('')}
+   <p style="margin-top:14px"><strong>Your strongest pillar:</strong> ${strong.name}. Build from there.</p>
+   <p><strong>Your first step, this week (${weak.name}):</strong> ${esc(weak.first)}</p>
+   <p class="muted">This is a starting picture, not a grade. Take the check-up again each season and watch it grow.</p></div>`};
+
+/* Supply */
+function supply(){const p=Math.max(1,+$('sP').value||1),pets=Math.max(0,+$('sPets').value||0),d=+$('sD').value,ca=$('sU').value==='ca';
+  const water=ca?`${p*d*4} litres`:`${p*d} gallons`;const sub=ca?`at least 2 L to drink plus 2 L for cooking and cleaning, per person per day (GetPrepared.gc.ca)`:`1 gallon per person per day: about half for drinking, half for food and sanitation (Ready.gov, FEMA)`;
+  $('sOut').innerHTML=`<div class="result"><p class="eyebrow">For ${p} ${p===1?'person':'people'}, ${d} days</p>
+   <p class="big">${water}</p><p>of stored water. That's ${sub}.</p>
+   <p><strong>Food:</strong> at least ${d} days of non-perishable food for each person (${p*d} person-days), food you will actually eat, plus a manual can opener. <span class="src">(Ready.gov)</span></p>
+   ${pets?`<p><strong>Pets:</strong> pack food, water and any medicine for ${pets} ${pets===1?'pet':'pets'} for the same ${d} days, plus leashes or carriers. <span class="src">(Ready.gov)</span></p>`:''}
+   <p><strong>Light and news:</strong> a flashlight, extra batteries, and a battery-powered or hand-crank radio. <span class="src">(Ready.gov)</span></p>
+   ${d===3?'<p class="muted">Three days is the official minimum. Some local agencies recommend 7 to 14 days, so ask your local emergency office.</p>':''}</div>`}
+['sP','sPets','sD','sU'].forEach(id=>$(id).addEventListener('input',supply));supply();
+
+/* Go bag */
+const GKEY='mmag.ajready.gobag';let checks=store.get(GKEY,{});
+function bag(){const A=Math.max(0,+$('gA').value||0),K=Math.max(0,+$('gK').value||0),I=Math.max(0,+$('gI').value||0),Pt=Math.max(0,+$('gPet').value||0),N=Math.max(1,A+K+I);
+  const L=[['Water and food',[`Water: ${N*3} gallons (about ${N*12} L), 1 gallon per person per day for 3 days`,`Non-perishable food for ${N} ${N===1?'person':'people'} for at least 3 days`,'Manual can opener']],
+   ['Light, power and news',['Flashlight','Extra batteries','Battery-powered or hand-crank radio (with NOAA Weather Radio in the U.S.)','Cell phone with chargers and a backup battery']],
+   ['Safety and first aid',['First aid kit','Whistle to signal for help','Dust masks to help filter contaminated air','Plastic sheeting and duct tape to shelter in place','Wrench or pliers to turn off utilities','Fire extinguisher','Matches in a waterproof container']],
+   ['Clean and comfortable',['Moist towelettes, garbage bags and plastic ties for personal sanitation','Soap, hand sanitizer and disinfecting wipes','Feminine supplies and personal hygiene items',`A complete change of clothes and sturdy shoes for each person (${N})`,`A sleeping bag or warm blanket for each person (${N})`]],
+   ['Papers and money',['Copies of important documents (insurance, IDs, bank records) in a waterproof container or saved electronically','Cash','Local maps','A paper list of emergency contacts']]];
+  if(I)L.push(['For babies',[`Infant formula, bottles, diapers, wipes and diaper cream for ${I} ${I===1?'baby':'babies'}`]]);
+  if(K)L.push(['For children',['Books, games, puzzles or other activities','A comfort item each']]);
+  if($('gMed').checked)L.push(['Medical needs',['Prescription medicines (keep a list too)','Glasses or contact lenses and solution','Backup power or supplies for medical equipment','A list of doctors and phone numbers']]);
+  else L[2][1].push('Prescription medicines and glasses, if anyone uses them');
+  if(Pt)L.push(['For pets',[`Food and water for ${Pt} ${Pt===1?'pet':'pets'}`,'Pet medicines','Strong leash, collar or harness, and a carrier','Current photos of each pet']]);
+  const all=[];$('gList').innerHTML=L.map(([h,items])=>`<h3 style="margin-top:18px">${h}</h3>${items.map(t=>{all.push(t);const id='g'+all.length;return`<label class="check" for="${id}"><input type="checkbox" id="${id}" data-k="${esc(t)}"${checks[t]?' checked':''}><span>${esc(t)}</span></label>`}).join('')}`).join('');
+  const done=all.filter(t=>checks[t]).length;$('gCount').textContent=`${done} of ${all.length} packed`;
+  $('gList').querySelectorAll('input').forEach(c=>c.onchange=()=>{checks[c.dataset.k]=c.checked;store.set(GKEY,checks);$('gCount').textContent=`${all.filter(t=>checks[t]).length} of ${all.length} packed`})}
+['gA','gK','gI','gPet','gMed'].forEach(id=>$(id).addEventListener('input',bag));$('gMed').addEventListener('change',bag);
+$('gClear').onclick=()=>{checks={};store.set(GKEY,checks);bag()};bag();
+
+/* tabs */
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));document.querySelectorAll('.panel[role=tabpanel]').forEach(p=>p.hidden=p.id!=='p-'+b.dataset.tab)});
+}
+</script>
+
+</main>
+<footer class="site"><div class="wrap">
+  <span>&copy; 2026 Mr. Mike and Grow</span>
+  <span><a href="https://mrmikeandgrow.gumroad.com">Shop on Gumroad</a> &middot; <a href="privacy.html">Privacy</a> &middot; <a href="mailto:gatewaymediaguru@gmail.com">Contact</a></span>
+</div></footer>
+</body>
+</html>

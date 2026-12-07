@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hero HUD: Leadership Launchpad at home | Mr. Mike and Grow</title>
+<meta name="description" content="A free family app for Leadership Launchpad: daily Mind HUD check-ins, a hero character sheet, an XP ledger, a reward board, a 10-minute Guild Meeting timer and the Which Power quiz.">
+<meta property="og:title" content="Hero HUD: Leadership Launchpad at home | Mr. Mike and Grow">
+<meta property="og:description" content="A free family app for Leadership Launchpad: daily Mind HUD check-ins, a hero character sheet, an XP ledger, a reward board, a 10-minute Guild Meeting timer and the Which Power quiz.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://gatewaymediaguru.github.io/mrmikeandgrow/assets/signature.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body class="ll">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site"><div class="wrap">
+  <a class="brand" href="index.html">Mr. Mike <span>and Grow</span></a>
+  <button class="menu-btn" aria-expanded="false" aria-controls="nav" onclick="var n=document.getElementById('nav');var o=n.classList.toggle('open');this.setAttribute('aria-expanded',o)">Menu</button>
+  <nav class="main" id="nav" aria-label="Main"><ul><li><a href="index.html">Home</a></li><li><a href="blog.html">Blog</a></li><li><a href="shop.html">Shop</a></li><li><a href="tools.html" aria-current=page>Free tools</a></li><li><a href="about.html">About</a></li><li><a href="in-the-air.html">In The Air</a></li><li><a href="gateway-mogul-media.html">Gateway Mogul Media</a></li></ul></nav>
+</div></header>
+<main id="main">
+<div class="app">
+  <p class="eyebrow">Leadership Launchpad · free at home</p>
+  <h1>Hero HUD</h1>
+  <p class="muted">The Hero's Field Guide, alive on your phone or computer. Everything saves on this device only. No account, and nothing is sent anywhere.</p>
+
+  <div class="row noprint" style="margin:14px 0 6px">
+    <label for="heroSel" class="muted" style="font-weight:800">Hero:</label>
+    <select id="heroSel" class="t" style="width:auto;min-width:10em"></select>
+    <button class="b soft" id="addHero" type="button">+ Add hero</button>
+  </div>
+
+  <div class="tabs noprint" role="tablist" aria-label="Hero HUD sections">
+    <button role="tab" data-tab="today" aria-selected="true">Today</button>
+    <button role="tab" data-tab="hero" aria-selected="false">Hero</button>
+    <button role="tab" data-tab="ledger" aria-selected="false">XP Ledger</button>
+    <button role="tab" data-tab="rewards" aria-selected="false">Rewards</button>
+    <button role="tab" data-tab="meeting" aria-selected="false">Guild Meeting</button>
+    <button role="tab" data-tab="quiz" aria-selected="false">Which Power?</button>
+  </div>
+
+  <!-- TODAY: Daily Mind HUD -->
+  <section class="panel" id="p-today" role="tabpanel">
+    <h2>Daily Mind HUD</h2>
+    <p class="muted">Your status screen before you head into the arena. Tap 1 to 5 for each meter.</p>
+    <div id="meters"></div>
+    <label class="f">Buffs today <span class="muted" style="font-weight:400">(what's helping)</span></label>
+    <div class="chips" id="buffs"></div>
+    <label class="f">Debuffs today <span class="muted" style="font-weight:400">(what's in the way)</span></label>
+    <div class="chips" id="debuffs"></div>
+    <div class="row" style="margin-top:16px"><button class="b acc" id="saveHud" type="button">Save today's check-in</button><span id="hudMsg" class="muted" role="status"></span></div>
+    <h3 style="margin-top:24px">This week</h3>
+    <div class="week" id="weekView"></div>
+    <p class="src">A low tank isn't a failure. It's information. Low tanks get rest before new goals.</p>
+  </section>
+
+  <!-- HERO: character sheet -->
+  <section class="panel" id="p-hero" role="tabpanel" hidden>
+    <h2>Character sheet</h2>
+    <label class="f" for="hName">Hero name</label><input class="t" id="hName" autocomplete="off">
+    <label class="f" for="hPath">Path</label>
+    <select class="t" id="hPath"><option value="bs">Path A · Born Super (grades 2–4)</option><option value="ll">Path B · Launch Lab (grades 5–9)</option></select>
+    <label class="f" for="hWord" id="hWordLbl">One word for the hero I'm becoming</label><input class="t" id="hWord" autocomplete="off">
+    <h3 style="margin-top:22px" id="statsTitle">My Five Powers</h3>
+    <p class="muted" id="statsHelp"></p>
+    <div id="stats"></div>
+    <label class="f" for="hGifts">What I'm good at (one per line)</label>
+    <textarea class="t" id="hGifts" placeholder="Drawing&#10;Making people laugh&#10;Fixing my bike"></textarea>
+    <div class="row" style="margin-top:16px"><button class="b acc" id="saveHero" type="button">Save hero</button><button class="b soft" id="delHero" type="button">Remove this hero</button><span id="heroMsg" class="muted" role="status"></span></div>
+  </section>
+
+  <!-- LEDGER -->
+  <section class="panel" id="p-ledger" role="tabpanel" hidden>
+    <h2>The Guild Master's Ledger</h2>
+    <p class="muted">Write down the value, not just the task. "Made Grandma smile with a card" teaches more than "did a drawing."</p>
+    <div class="row" style="align-items:flex-end;gap:16px">
+      <div><span class="muted">Total XP</span><div class="big" id="xpTotal">0</div></div>
+      <div style="flex:1;min-width:200px"><span class="muted" id="rankText"></span><div class="bar" aria-hidden="true"><i id="rankBar" style="width:0%"></i></div></div>
+    </div>
+    <div id="powerBoxes" style="margin-top:10px"></div>
+    <label class="f" for="lValue">Value offered</label><input class="t" id="lValue" placeholder="Helped my little brother tie his shoes" autocomplete="off">
+    <div class="row" style="gap:12px">
+      <div style="flex:2;min-width:180px"><label class="f" for="lWho">Who it helped</label><input class="t" id="lWho" autocomplete="off"></div>
+      <div style="flex:2;min-width:180px"><label class="f" for="lStat">Power / stat it showed</label><select class="t" id="lStat"></select></div>
+      <div style="flex:1;min-width:110px"><label class="f" for="lXp">XP</label><select class="t" id="lXp"><option>5</option><option selected>10</option><option>15</option><option>20</option><option>30</option></select></div>
+    </div>
+    <div class="row" style="margin-top:14px"><button class="b acc" id="addXp" type="button">Add to ledger</button></div>
+    <table class="l" style="margin-top:18px"><thead><tr><th>Date</th><th>Value</th><th>Who</th><th>Power / stat</th><th class="n">XP</th></tr></thead><tbody id="ledgerRows"></tbody></table>
+    <p class="src">XP never goes away. A missed week costs only the XP you didn't earn.</p>
+  </section>
+
+  <!-- REWARDS -->
+  <section class="panel" id="p-rewards" role="tabpanel" hidden>
+    <h2>What I'm working toward</h2>
+    <p class="muted">The hero picks the rewards and the Guild Master approves them. Rewards unlock at an XP milestone, so a hero never spends progress to enjoy one.</p>
+    <div class="row" style="gap:12px;align-items:flex-end">
+      <div style="flex:3;min-width:200px"><label class="f" for="rName">Reward</label><input class="t" id="rName" placeholder="Pick the movie for family night" autocomplete="off"></div>
+      <div style="flex:1;min-width:110px"><label class="f" for="rXp">Unlocks at XP</label><input class="t" id="rXp" type="number" inputmode="numeric" min="10" step="10" value="60"></div>
+      <button class="b acc" id="addReward" type="button">Add reward</button>
+    </div>
+    <div id="rewardList" style="margin-top:16px"></div>
+  </section>
+
+  <!-- MEETING -->
+  <section class="panel" id="p-meeting" role="tabpanel" hidden>
+    <h2>The Guild Meeting</h2>
+    <p class="muted">10 minutes, once a week. Same day, same time. Keep it short and keep it warm.</p>
+    <div class="timer" id="timer" aria-live="polite">10:00</div>
+    <div class="row" style="justify-content:center"><button class="b acc" id="tStart" type="button">Start</button><button class="b soft" id="tReset" type="button">Reset</button></div>
+    <ol class="steps">
+      <li><strong>Celebrate.</strong> Read the week's best ledger entry out loud and name the value it created. <span class="muted" id="bestEntry"></span></li>
+      <li><strong>Level check.</strong> Look at the XP total and unlock any rewards or Powers earned.</li>
+      <li><strong>Energy check.</strong> "How full is your tank this week, from 1 to 5?" Low tanks get rest before new goals.</li>
+      <li><strong>New offer.</strong> Your hero picks one gift to offer in the coming week.</li>
+    </ol>
+    <label class="f" for="mOffer">This week's offer</label><input class="t" id="mOffer" autocomplete="off">
+    <label class="f" for="mShout">Guild Master's shout-out</label><input class="t" id="mShout" autocomplete="off">
+    <div class="row" style="margin-top:12px"><button class="b acc" id="saveMeeting" type="button">Save meeting</button><span id="meetMsg" class="muted" role="status"></span></div>
+    <h3 style="margin-top:22px">When it doesn't go well</h3>
+    <ol><li>What got in the way?</li><li>What would help next time?</li><li>What is one small thing I can do today to get back on track?</li></ol>
+  </section>
+
+  <!-- QUIZ -->
+  <section class="panel" id="p-quiz" role="tabpanel" hidden>
+    <h2>Which Power is waking up?</h2>
+    <p class="muted">Born Super · about 2 minutes. Read each question with your hero. There are no wrong answers.</p>
+    <form id="quiz"></form>
+    <div class="row"><button class="b acc" id="quizGo" type="button">See my Power</button></div>
+    <div id="quizOut" style="margin-top:16px" aria-live="polite"></div>
+  </section>
+
+  <div class="panel noprint" style="margin-top:18px">
+    <h3>Keep a backup</h3>
+    <p class="muted">Data lives only in this browser. Save a backup file now and then, or move your heroes to another device.</p>
+    <div class="row"><button class="b soft" id="exportBtn" type="button">Download backup</button><label class="b soft" style="display:inline-flex;align-items:center;cursor:pointer">Restore backup<input type="file" id="importFile" accept="application/json" style="display:none"></label></div>
+    <p style="margin-top:14px">Want the printable version and the full system? <a href="https://mrmikeandgrow.gumroad.com/l/fpwnd">Get The Hero's Field Guide</a>.</p>
+  </div>
+</div>
+
+<script>
+{
+const KEY='mmag.herohud.v1';
+const POWERS=[['Discovery','I ask questions and try new things.'],['Shield','I help keep myself and others safe and calm.'],['Builder','I make, fix and finish things.'],['Voice','I speak up with kind, brave words.'],['Anchor','I keep my promises and show up.']];
+const STATS=[['Ignition Potential','How easily I start without being pushed.'],['Target Acquisition','How well I choose a goal and lock in on it.'],['Aura','How my presence lifts the people around me.'],['Core Build','The skills and knowledge I\'m stacking.'],['Resilience','How I bounce back after a miss.']];
+const STARS=[[0,'Getting started'],[100,'1-Star Gold'],[240,'2-Star Gold'],[440,'3-Star Gold'],[700,'1-Star Platinum'],[1000,'2-Star Platinum'],[1400,'3-Star Platinum']];
+const METERS=[['Focus','Can I lock in?'],['Energy','How full is my tank?'],['Mood','How do I feel?'],['Confidence','Do I believe I can?'],['Calm','How steady am I?']];
+const BUFFS=['Slept well','Ate breakfast','Moved my body','Someone cheered me on','Finished something'];
+const DEBUFFS=['Tired','Hungry','Worried','Rushed','Big feelings'];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+let db;
+function load(){try{db=JSON.parse(localStorage.getItem(KEY))}catch(e){db=null}
+  if(!db||!db.heroes||!db.heroes.length){db={cur:0,heroes:[newHero('My hero')]}}
+  if(db.cur>=db.heroes.length)db.cur=0}
+function newHero(n){return{name:n,path:'bs',word:'',stats:[0,0,0,0,0],gifts:'',ledger:[],rewards:[],hud:{},meetings:[]}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(db));return true}catch(e){return false}}
+const H=()=>db.heroes[db.cur];
+const $=id=>document.getElementById(id);
+
+function heroSel(){$('heroSel').innerHTML=db.heroes.map((h,i)=>`<option value="${i}"${i===db.cur?' selected':''}>${esc(h.name||'Hero '+(i+1))}</option>`).join('')}
+function dots(name,val,onPick){const w=document.createElement('div');w.className='dots';w.setAttribute('role','group');w.setAttribute('aria-label',name);
+  for(let i=1;i<=5;i++){const b=document.createElement('button');b.type='button';b.textContent=i;b.className=i<=val?'on':'';b.setAttribute('aria-pressed',i===val);b.onclick=()=>onPick(i);w.appendChild(b)}return w}
+
+/* Today */
+let hudDraft;
+function renderToday(){const h=H();hudDraft=JSON.parse(JSON.stringify(h.hud[today()]||{m:[0,0,0,0,0],buffs:[],debuffs:[]}));
+  const box=$('meters');box.innerHTML='';
+  METERS.forEach(([n,q],i)=>{const r=document.createElement('div');r.className='meter';r.innerHTML=`<div class="name">${n}<small>${q}</small></div>`;
+    const pick=v=>{hudDraft.m[i]=v;r.replaceChild(dots(n,v,pick),r.lastChild)};r.appendChild(dots(n,hudDraft.m[i],pick));box.appendChild(r)});
+  chips('buffs',BUFFS,hudDraft.buffs);chips('debuffs',DEBUFFS,hudDraft.debuffs);week()}
+function chips(id,list,sel){const c=$(id);c.innerHTML='';list.forEach(t=>{const b=document.createElement('button');b.type='button';b.textContent=t;const on=()=>sel.includes(t);b.className=on()?'on':'';b.setAttribute('aria-pressed',on());
+  b.onclick=()=>{const k=sel.indexOf(t);k<0?sel.push(t):sel.splice(k,1);b.className=on()?'on':'';b.setAttribute('aria-pressed',on())};c.appendChild(b)})}
+function week(){const h=H(),out=[];const d=new Date();d.setDate(d.getDate()-6);
+  for(let i=0;i<7;i++){const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');const e=h.hud[k];
+    const avg=e?(e.m.filter(Boolean).reduce((a,b)=>a+b,0)/Math.max(1,e.m.filter(Boolean).length)).toFixed(1):'–';
+    out.push(`<div>${d.toLocaleDateString(undefined,{weekday:'short'})}<b>${avg}</b></div>`);d.setDate(d.getDate()+1)}
+  $('weekView').innerHTML=out.join('')}
+$('saveHud').onclick=()=>{H().hud[today()]=hudDraft;$('hudMsg').textContent=save()?'Saved.':'This browser would not save. Try a backup file.';week()};
+
+/* Hero */
+function renderHero(){const h=H();$('hName').value=h.name;$('hPath').value=h.path;$('hWord').value=h.word;$('hGifts').value=h.gifts;statsUI()}
+function statsUI(){const h=H(),bs=$('hPath').value==='bs',list=bs?POWERS:STATS;
+  $('statsTitle').textContent=bs?'My Five Powers':'My Five Stats';
+  $('hWordLbl').textContent=bs?'One word for the hero I\'m becoming':'My hero\'s mission in one sentence';
+  $('statsHelp').textContent=bs?'How strong does each Power feel today? 1 means just waking up; 5 means it\'s already shining. This is a starting point, not a grade.':'Rate yourself honestly from 1 to 5. Then ask your Guild Master; where your ratings differ is the best conversation you\'ll have this week.';
+  const box=$('stats');box.innerHTML='';
+  list.forEach(([n,q],i)=>{const r=document.createElement('div');r.className='meter';r.innerHTML=`<div class="name">${n}<small>${q}</small></div>`;
+    const pick=v=>{h.stats[i]=v;r.replaceChild(dots(n,v,pick),r.lastChild)};r.appendChild(dots(n,h.stats[i],pick));box.appendChild(r)})}
+$('hPath').onchange=statsUI;
+$('saveHero').onclick=()=>{const h=H();h.name=$('hName').value.trim()||h.name;h.path=$('hPath').value;h.word=$('hWord').value;h.gifts=$('hGifts').value;$('heroMsg').textContent=save()?'Saved.':'Not saved.';heroSel();renderLedger()};
+$('delHero').onclick=()=>{if(db.heroes.length<2){$('heroMsg').textContent='Add another hero first; one hero always stays.';return}
+  if($('delHero').dataset.sure!=='1'){$('delHero').dataset.sure='1';$('delHero').textContent='Tap again to remove';return}
+  db.heroes.splice(db.cur,1);db.cur=0;save();$('delHero').dataset.sure='';$('delHero').textContent='Remove this hero';all()};
+
+/* Ledger */
+function total(h){return h.ledger.reduce((a,e)=>a+e.xp,0)}
+function renderLedger(){const h=H(),t=total(h),bs=h.path==='bs';
+  $('lStat').innerHTML=(bs?POWERS:STATS).map(p=>`<option>${p[0]}</option>`).join('');
+  $('xpTotal').textContent=t;
+  let cur=STARS[0],nxt=null;for(let i=0;i<STARS.length;i++){if(t>=STARS[i][0]){cur=STARS[i];nxt=STARS[i+1]||null}}
+  $('rankText').textContent=bs?'Every 20 XP shades a box on the XP Track.':(nxt?`${cur[1]} · ${nxt[0]-t} XP to ${nxt[1]}`:`${cur[1]} · top of the Star Ladder`);
+  $('rankBar').style.width=(bs?Math.min(100,(t%200)/2):(nxt?Math.round((t-cur[0])/(nxt[0]-cur[0])*100):100))+'%';
+  if(bs){const c={};h.ledger.forEach(e=>c[e.stat]=(c[e.stat]||0)+1);
+    $('powerBoxes').innerHTML='<p class="muted" style="margin:6px 0">Born Super: five offers showing a Power earns that Power. Earn all five to be Commissioned.</p>'+POWERS.map(([n])=>{const k=Math.min(5,c[n]||0);return`<div class="row" style="gap:8px;margin:4px 0"><span style="width:7em;font-weight:800">${n}</span><span aria-label="${k} of 5">${'■'.repeat(k)}${'□'.repeat(5-k)}</span>${k>=5?'<span class="tag">Earned</span>':''}</div>`}).join('')}
+  else $('powerBoxes').innerHTML='';
+  $('ledgerRows').innerHTML=h.ledger.slice().reverse().map(e=>`<tr><td>${esc(e.date)}</td><td>${esc(e.value)}</td><td>${esc(e.who)}</td><td>${esc(e.stat)}</td><td class="n">+${e.xp}</td></tr>`).join('')||'<tr><td colspan="5" class="muted">No entries yet. Log the first gift your hero offers.</td></tr>';
+  renderRewards()}
+$('addXp').onclick=()=>{const v=$('lValue').value.trim();if(!v){$('lValue').focus();return}
+  H().ledger.push({date:today(),value:v,who:$('lWho').value.trim(),stat:$('lStat').value,xp:+$('lXp').value});save();$('lValue').value='';$('lWho').value='';renderLedger()};
+
+/* Rewards */
+function renderRewards(){const h=H(),t=total(h);
+  $('rewardList').innerHTML=h.rewards.slice().sort((a,b)=>a.xp-b.xp).map(r=>{const un=t>=r.xp;return`<div class="check"><span style="flex:1"><strong>${esc(r.name)}</strong><br><span class="muted">Unlocks at ${r.xp} XP${un?'':' · '+(r.xp-t)+' XP to go'}</span></span>${un?'<span class="tag">Unlocked</span>':''}</div>`}).join('')||'<p class="muted">No rewards yet. Ask your hero what they really want to work toward.</p>'}
+$('addReward').onclick=()=>{const n=$('rName').value.trim(),x=Math.max(10,+$('rXp').value||0);if(!n){$('rName').focus();return}H().rewards.push({name:n,xp:x});save();$('rName').value='';renderRewards()};
+
+/* Meeting */
+let left=600,tick=null;
+function showT(){$('timer').textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0')}
+$('tStart').onclick=()=>{if(tick){clearInterval(tick);tick=null;$('tStart').textContent='Start';return}
+  $('tStart').textContent='Pause';tick=setInterval(()=>{left=Math.max(0,left-1);showT();if(!left){clearInterval(tick);tick=null;$('tStart').textContent='Start';$('timer').textContent='Done!'}},1000)};
+$('tReset').onclick=()=>{clearInterval(tick);tick=null;left=600;$('tStart').textContent='Start';showT()};
+function renderMeeting(){const h=H(),wk=h.ledger.filter(e=>(new Date()-new Date(e.date))<7*864e5);const b=wk.sort((a,b)=>b.xp-a.xp)[0];$('bestEntry').textContent=b?`This week: "${b.value}"`:''}
+$('saveMeeting').onclick=()=>{H().meetings.push({date:today(),offer:$('mOffer').value,shout:$('mShout').value});$('meetMsg').textContent=save()?'Saved.':'Not saved.'};
+
+/* Quiz */
+const QUIZ=[
+ ['Something new shows up at school. You…',['Ask a lot of questions about it','Make sure everyone feels okay','Want to build or try it right away','Tell people what you think about it','Stick with your friends until it\'s done']],
+ ['Someone bumps you hard in line. You…',['Wonder why it happened','Take a breath and stay calm','Fix the line so it doesn\'t happen again','Say how it made you feel','Check that your friend is okay']],
+ ['Your favorite thing to do is…',['Explore and find out things','Help people feel safe','Make, fix or finish things','Talk, sing or tell stories','Be there for my family and friends']],
+ ['A friend is having a hard day. You…',['Ask what happened','Help them calm down','Make them something','Say something kind and brave','Stay with them the whole time']],
+ ['Your grown-ups would say you are great at…',['Trying new things','Staying calm','Building things','Speaking up','Keeping promises']],
+ ['A group project needs one more job. You pick…',['The research','Keeping the team calm','Building the model','Presenting it','Making sure everyone finishes']]];
+const TRY=['Ask a grown-up when they\'ve seen you at your best. Write down three real strengths, each with proof.','When something bugs you this week, find the gap: Stop. Breathe. Choose.','Pick one thing to make, fix or finish by Sunday.','Say one kind, brave, true thing to someone this week.','Make one small promise and keep it every day this week.'];
+$('quiz').innerHTML=QUIZ.map(([q,a],i)=>`<fieldset class="q" style="border:0;padding:0"><p>${i+1}. ${q}</p><div class="chips">${a.map((t,j)=>`<label style="display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:999px;padding:8px 14px;min-height:44px;background:#fff"><input type="radio" name="q${i}" value="${j}">${t}</label>`).join('')}</div></fieldset>`).join('');
+$('quizGo').onclick=()=>{const s=[0,0,0,0,0];let n=0;QUIZ.forEach((_,i)=>{const c=document.querySelector(`input[name=q${i}]:checked`);if(c){s[+c.value]++;n++}});
+  if(n<3){$('quizOut').innerHTML='<p class="muted">Answer at least three questions first.</p>';return}
+  const top=s.indexOf(Math.max(...s));const [p,d]=POWERS[top];
+  $('quizOut').innerHTML=`<div class="result"><p class="eyebrow">Your Power that's waking up</p><h3 style="font-size:1.6rem">${p}</h3><p>${d}</p><p><strong>Try this week:</strong> ${TRY[top]}</p><p class="muted">Every hero has all five Powers. This one is just waking up first.</p><p><a href="in-the-air.html">Train all five with Born Super</a> · <a href="https://mrmikeandgrow.gumroad.com/l/fpwnd">Get the Field Guide</a></p></div>`};
+
+/* Backup */
+$('exportBtn').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db,null,1)],{type:'application/json'}));a.download='hero-hud-backup-'+today()+'.json';document.body.appendChild(a);a.click();a.remove()};
+$('importFile').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);if(!d.heroes)throw 0;db=d;save();all()}catch(x){$('heroMsg').textContent='That file is not a Hero HUD backup.'}})};
+
+/* tabs */
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));
+  document.querySelectorAll('.panel[role=tabpanel]').forEach(p=>p.hidden=p.id!=='p-'+b.dataset.tab);if(b.dataset.tab==='meeting')renderMeeting()});
+$('heroSel').onchange=e=>{db.cur=+e.target.value;save();all()};
+$('addHero').onclick=()=>{db.heroes.push(newHero('Hero '+(db.heroes.length+1)));db.cur=db.heroes.length-1;save();all();document.querySelector('[data-tab=hero]').click();$('hName').focus()};
+function all(){heroSel();renderToday();renderHero();renderLedger();renderMeeting();showT()}
+load();all();
+}
+</script>
+
+</main>
+<footer class="site"><div class="wrap">
+  <span>&copy; 2026 Mr. Mike and Grow</span>
+  <span><a href="https://mrmikeandgrow.gumroad.com">Shop on Gumroad</a> &middot; <a href="privacy.html">Privacy</a> &middot; <a href="mailto:gatewaymediaguru@gmail.com">Contact</a></span>
+</div></footer>
+</body>
+</html>
