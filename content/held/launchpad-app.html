@@ -1,6 +1,6 @@
 <!-- Hero HUD: Leadership Launchpad at home | A free family app for Leadership Launchpad: daily Mind HUD check-ins, a hero character sheet, an XP ledger, a reward board, a 10-minute Guild Meeting timer and the Which Power quiz. | tools | ll -->
 <div class="app">
-  <p class="eyebrow">Leadership Launchpad · free at home</p>
+  <p class="eyebrow"><img src="assets/logos/leadership_launchpad_192.png" alt="" width="28" height="28" style="vertical-align:-8px;margin-right:6px;border-radius:6px">Leadership Launchpad · free at home</p>
   <h1>Hero HUD</h1>
   <p class="muted">The Hero's Field Guide, alive on your phone or computer. Everything saves on this device only. No account, and nothing is sent anywhere.</p>
 
@@ -8,6 +8,7 @@
     <label for="heroSel" class="muted" style="font-weight:800">Hero:</label>
     <select id="heroSel" class="t" style="width:auto;min-width:10em"></select>
     <button class="b soft" id="addHero" type="button">+ Add hero</button>
+    <img id="pathLogo" src="assets/logos/born_super_192.png" alt="Born Super" width="40" height="40" style="border-radius:8px;margin-left:auto">
   </div>
 
   <div class="tabs noprint" role="tablist" aria-label="Hero HUD sections">
@@ -173,7 +174,9 @@ function week(){const h=H(),out=[];const d=new Date();d.setDate(d.getDate()-6);
 $('saveHud').onclick=()=>{H().hud[today()]=hudDraft;$('hudMsg').textContent=save()?'Saved.':'This browser would not save. Try a backup file.';week()};
 
 /* Hero */
-function renderHero(){const h=H();$('hName').value=h.name;$('hPath').value=h.path;$('hWord').value=h.word;$('hGifts').value=h.gifts;
+/* WO-067 part 6: the path's own logo beside the hero (Path A Born Super, Path B Launch Lab). Never the Mr. Mike avatar here. */
+function pathLogo(p){const bs=p!=='ll',i=$('pathLogo');if(!i)return;i.src='assets/logos/'+(bs?'born_super':'launch_lab')+'_192.png';i.alt=bs?'Born Super':'Launch Lab'}
+function renderHero(){const h=H();pathLogo(h.path);$('hName').value=h.name;$('hPath').value=h.path;$('hWord').value=h.word;$('hGifts').value=h.gifts;
   $('hCohorts').value=h.cohorts||1;$('hCaptain').checked=!!h.captain;$('hSub').value=h.sub||'';$('subIdeas').innerHTML=SUBS.map(x=>`<option value="${x}">`).join('');statsUI()}
 function rankUI(){const h=H(),ok=(+$('hCohorts').value||1)>=3,cap=$('hCaptain').checked;
   $('hCaptain').disabled=!ok&&!cap;$('hSub').disabled=!cap;$('votePrompt').hidden=!(ok&&!cap);
@@ -186,8 +189,8 @@ function statsUI(){const h=H(),bs=$('hPath').value==='bs',list=bs?POWERS:STATS;r
   const box=$('stats');box.innerHTML='';
   list.forEach(([n,q],i)=>{const r=document.createElement('div');r.className='meter';r.innerHTML=`<div class="name">${n}<small>${q}</small></div>`;
     const pick=v=>{h.stats[i]=v;r.replaceChild(dots(n,v,pick),r.lastChild)};r.appendChild(dots(n,h.stats[i],pick));box.appendChild(r)})}
-$('hPath').onchange=statsUI;
-$('saveHero').onclick=()=>{const h=H();h.name=$('hName').value.trim()||h.name;h.path=$('hPath').value;h.word=$('hWord').value;h.gifts=$('hGifts').value;h.cohorts=Math.max(1,+$('hCohorts').value||1);h.captain=$('hCaptain').checked;h.sub=h.captain?$('hSub').value.trim().slice(0,32):'';$('heroMsg').textContent=save()?'Saved.':'Not saved.';heroSel();renderLedger()};
+$('hPath').onchange=()=>{statsUI();pathLogo($('hPath').value)};
+$('saveHero').onclick=()=>{const h=H();h.name=$('hName').value.trim()||h.name;h.path=$('hPath').value;pathLogo(h.path);h.word=$('hWord').value;h.gifts=$('hGifts').value;h.cohorts=Math.max(1,+$('hCohorts').value||1);h.captain=$('hCaptain').checked;h.sub=h.captain?$('hSub').value.trim().slice(0,32):'';$('heroMsg').textContent=save()?'Saved.':'Not saved.';heroSel();renderLedger()};
 $('delHero').onclick=()=>{if(db.heroes.length<2){$('heroMsg').textContent='Add another hero first; one hero always stays.';return}
   if($('delHero').dataset.sure!=='1'){$('delHero').dataset.sure='1';$('delHero').textContent='Tap again to remove';return}
   db.heroes.splice(db.cur,1);db.cur=0;save();$('delHero').dataset.sure='';$('delHero').textContent='Remove this hero';all()};
