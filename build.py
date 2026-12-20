@@ -83,7 +83,7 @@ def main():
                 f'<p class="meta">{html.escape(p["date_label"])} &middot; Mr. Mike</p>{p["body_html"]}{cta}'
                 f'<p><a href="../blog.html">&larr; All posts</a></p></article>')
         (ROOT / "posts" / f'{p["slug"]}.html').write_text(page(p["title"], p["summary"], "blog", p.get("body_class", ""), body, depth=1))
-    urls = ["index.html", "blog.html", "shop.html", "tools.html", "launchpad-app.html", "ark-jordan-ready.html", "about.html", "in-the-air.html", "gateway-mogul-media.html"] + [f'posts/{p["slug"]}.html' for p in posts]
+    urls = ["index.html", "blog.html", "shop.html", "tools.html", "ark-jordan-ready.html", "about.html", "in-the-air.html", "gateway-mogul-media.html"] + [f'posts/{p["slug"]}.html' for p in posts]
     (ROOT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
         "".join(f"  <url><loc>{BASE_URL}/{u}</loc></url>\n" for u in urls) + "</urlset>\n")
     print(f"built {len(list((ROOT/'content/pages').glob('*.html')))} pages and {len(posts)} posts")
