@@ -32,6 +32,21 @@ def icon_for(*text):
             return {"png32": f"assets/logos/{logo}_192.png", "png192": f"assets/logos/{logo}_192.png", "apple": f"assets/logos/{logo}_192.png"}
     return AVATAR_ICON
 
+# WO-067 part 5: a post's preview image (Open Graph) is its own "image" if set, else its program's logo, else the signature.
+PROGRAM_LOGOS = [(r"f\.?u\.?s\.?s", "fuss"), (r"ark jordan", "ark_jordan"), (r"born super", "born_super"), (r"launch lab", "launch_lab"),
+                 (r"leadership launchpad|hero'?s field guide", "leadership_launchpad"), (r"in the air|hero lab", "in_the_air"),
+                 (r"gateway mogul|sound lab", "gateway_mogul_media"), (r"horizon co", "horizon_co"), (r"eco pill", "eco_pill"),
+                 (r"nature lab", "nature_lab"), (r"hearthland", "hearthland"), (r"fish (&|and) loaves", "fish_and_loaves")]
+
+def post_image(p):
+    if p.get("image"):
+        return p["image"]
+    t = (p.get("program") or "").lower()
+    for pat, logo in PROGRAM_LOGOS:
+        if re.search(pat, t):
+            return f"assets/logos/{logo}_512.png"
+    return "assets/signature.jpg"
+
 def page(title, desc, key, body_class, content, depth=0, og_image="assets/signature.jpg", icon=None):
     up = "../" * depth
     icon = icon or AVATAR_ICON
@@ -103,7 +118,7 @@ def main():
         body = (f'<article class="post"><p class="eyebrow">{html.escape(p["program"])}</p><h1>{html.escape(p["title"])}</h1>'
                 f'<p class="meta">{html.escape(p["date_label"])} &middot; Mr. Mike</p>{p["body_html"]}{cta}'
                 f'<p><a href="../blog.html">&larr; All posts</a></p></article>')
-        (ROOT / "posts" / f'{p["slug"]}.html').write_text(page(p["title"], p["summary"], "blog", p.get("body_class", ""), body, depth=1, icon=icon_for(p.get("program"), p["title"])))
+        (ROOT / "posts" / f'{p["slug"]}.html').write_text(page(p["title"], p["summary"], "blog", p.get("body_class", ""), body, depth=1, og_image=post_image(p), icon=icon_for(p.get("program"), p["title"])))
     urls = ["index.html", "blog.html", "shop.html", "tools.html", "ark-jordan-ready.html", "about.html", "in-the-air.html", "gateway-mogul-media.html"] + [f'posts/{p["slug"]}.html' for p in posts]
     (ROOT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
         "".join(f"  <url><loc>{BASE_URL}/{u}</loc></url>\n" for u in urls) + "</urlset>\n")
