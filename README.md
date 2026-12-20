@@ -13,5 +13,7 @@ The public home page for Mr. Mike: blog, shop links, bio, and the In The Air and
 ## Adding a post
 Add an entry to `content/posts.json` with `"published": true`, then run `python3 build.py`. Arbol's post-everywhere flow (work orders WO-061 and WO-062) does this automatically for approved posts.
 
+A post's link preview (Open Graph image) is its `"image"` if set; otherwise its program's logo from `assets/logos/` (matched on `"program"`), otherwise the signature. The browser-tab icon is the Mr. Mike avatar (`assets/icons/`), except on Ark Jordan, F.U.S.S., Hearthland and Fish & Loaves pages and posts, which use their own logo.
+
 ## Rules
 Follow the Partner Board LOGIC_BOARD rules "Public look", "Public and private", "Funnels: custom HTML pages" and "Social: one post, every platform". Every page goes live only with Michael's yes.

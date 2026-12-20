@@ -17,8 +17,43 @@ NAV = [("home", "Home", "index.html"), ("blog", "Blog", "blog.html"), ("shop", "
        ("tools", "Free tools", "tools.html"), ("about", "About", "about.html"), ("ita", "In The Air", "in-the-air.html"),
        ("gmm", "Gateway Mogul Media", "gateway-mogul-media.html")]
 
-def page(title, desc, key, body_class, content, depth=0, og_image="assets/signature.jpg"):
+# Site icon (Michael, Dec 20): the Mr. Mike avatar. LOGO_REGISTRY: the avatar never appears on Ark Jordan, F.U.S.S.,
+# Hearthland or Fish & Loaves material, so those pages and posts carry their own program logo instead.
+AVATAR_ICON = {"ico": "assets/icons/mr-mike.ico", "png32": "assets/icons/mr-mike-32.png", "png192": "assets/icons/mr-mike-192.png",
+               "apple": "assets/icons/mr-mike-apple-touch-180.png"}
+NO_AVATAR = [(r"ark jordan|ark-jordan|f\.?u\.?s\.?s", "ark_jordan"), (r"hearthland|eco pill|nature lab", "hearthland"),
+             (r"fish (&|and) loaves|fish-and-loaves", "fish_and_loaves")]
+
+def icon_for(*text):
+    """The icon set for a page or post: the avatar, or the program logo where the avatar is not allowed."""
+    t = " ".join(x or "" for x in text).lower()
+    for pat, logo in NO_AVATAR:
+        if re.search(pat, t):
+            return {"png32": f"assets/logos/{logo}_192.png", "png192": f"assets/logos/{logo}_192.png", "apple": f"assets/logos/{logo}_192.png"}
+    return AVATAR_ICON
+
+# WO-067 part 5: a post's preview image (Open Graph) is its own "image" if set, else its program's logo, else the signature.
+PROGRAM_LOGOS = [(r"f\.?u\.?s\.?s", "fuss"), (r"ark jordan", "ark_jordan"), (r"born super", "born_super"), (r"launch lab", "launch_lab"),
+                 (r"leadership launchpad|hero'?s field guide", "leadership_launchpad"), (r"in the air|hero lab", "in_the_air"),
+                 (r"gateway mogul|sound lab", "gateway_mogul_media"), (r"horizon co", "horizon_co"), (r"eco pill", "eco_pill"),
+                 (r"nature lab", "nature_lab"), (r"hearthland", "hearthland"), (r"fish (&|and) loaves", "fish_and_loaves")]
+
+def post_image(p):
+    if p.get("image"):
+        return p["image"]
+    t = (p.get("program") or "").lower()
+    for pat, logo in PROGRAM_LOGOS:
+        if re.search(pat, t):
+            return f"assets/logos/{logo}_512.png"
+    return "assets/signature.jpg"
+
+def page(title, desc, key, body_class, content, depth=0, og_image="assets/signature.jpg", icon=None):
     up = "../" * depth
+    icon = icon or AVATAR_ICON
+    icons = ((f'<link rel="icon" href="{up}{icon["ico"]}" sizes="any">\n' if "ico" in icon else "") +
+             f'<link rel="icon" type="image/png" sizes="32x32" href="{up}{icon["png32"]}">\n'
+             f'<link rel="icon" type="image/png" sizes="192x192" href="{up}{icon["png192"]}">\n'
+             f'<link rel="apple-touch-icon" href="{up}{icon["apple"]}">')
     nav = "".join(
         f'<li><a href="{up}{href}"{" aria-current=page" if k == key else ""}>{label}</a></li>'
         for k, label, href in NAV)
@@ -35,6 +70,7 @@ def page(title, desc, key, body_class, content, depth=0, og_image="assets/signat
 <meta property="og:type" content="website">
 <meta property="og:image" content="{BASE_URL}/{og_image}">
 <meta name="twitter:card" content="summary_large_image">
+{icons}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
@@ -73,7 +109,7 @@ def main():
         head, body = raw.split("\n", 1)
         title, desc, key, cls = [x.strip() for x in re.match(r"<!--(.*)-->", head).group(1).split("|")]
         body = body.replace("{{LATEST_POSTS}}", latest).replace("{{ALL_POSTS}}", cards).replace("{{STORE}}", STORE)
-        (ROOT / f.name).write_text(page(title, desc, key, cls, body))
+        (ROOT / f.name).write_text(page(title, desc, key, cls, body, icon=icon_for(f.stem, title)))
     (ROOT / "posts").mkdir(exist_ok=True)
     for p in posts:
         cta = ""
@@ -82,8 +118,8 @@ def main():
         body = (f'<article class="post"><p class="eyebrow">{html.escape(p["program"])}</p><h1>{html.escape(p["title"])}</h1>'
                 f'<p class="meta">{html.escape(p["date_label"])} &middot; Mr. Mike</p>{p["body_html"]}{cta}'
                 f'<p><a href="../blog.html">&larr; All posts</a></p></article>')
-        (ROOT / "posts" / f'{p["slug"]}.html').write_text(page(p["title"], p["summary"], "blog", p.get("body_class", ""), body, depth=1))
-    urls = ["index.html", "blog.html", "shop.html", "tools.html", "launchpad-app.html", "ark-jordan-ready.html", "about.html", "in-the-air.html", "gateway-mogul-media.html"] + [f'posts/{p["slug"]}.html' for p in posts]
+        (ROOT / "posts" / f'{p["slug"]}.html').write_text(page(p["title"], p["summary"], "blog", p.get("body_class", ""), body, depth=1, og_image=post_image(p), icon=icon_for(p.get("program"), p["title"])))
+    urls = ["index.html", "blog.html", "shop.html", "tools.html", "ark-jordan-ready.html", "about.html", "in-the-air.html", "gateway-mogul-media.html"] + [f'posts/{p["slug"]}.html' for p in posts]
     (ROOT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
         "".join(f"  <url><loc>{BASE_URL}/{u}</loc></url>\n" for u in urls) + "</urlset>\n")
     print(f"built {len(list((ROOT/'content/pages').glob('*.html')))} pages and {len(posts)} posts")
