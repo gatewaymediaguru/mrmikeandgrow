@@ -20,6 +20,7 @@ Every page carries the media player (`assets/media-player.js` and `.css`, added 
 - On the home page it sits under the intro and starts with the sound off; one tap turns the sound on. On other pages it is a small bar at the bottom, and it keeps playing as visitors move around the site until they pause it or close it.
 - To add a song or video, upload it to `media/` (each file under 100 MB). Start names with `01_`, `02_` ... to set the order; the number is hidden.
 - Albums: each folder inside `media/` is an album, e.g. `media/grow-harder/` shows as "Grow Harder". Put the album's songs and a `cover.jpg` in it. Albums play in folder-name order.
+- The Season 1 anthem lives in `media/00_season-1-anthem/`. The `00_` puts it ahead of every album, so it is always the first song when a visitor arrives (the number is hidden; the heading reads "Season 1 Anthem"). Keep new album folder names starting with a letter, or with a number above 00.
 - Cover art: a picture with the same name (`Song.mp3` + `Song.jpg`) wins, then the art saved inside the mp3, then `media/cover.jpg`. The title and artist saved in the mp3 are shown when present.
 - The home-page section stays hidden while `media/` is empty.
 - On Ark Jordan, F.U.S.S., Hearthland and Fish & Loaves pages the bar hides cover art and video pictures (the avatar rule); the sound keeps playing.
