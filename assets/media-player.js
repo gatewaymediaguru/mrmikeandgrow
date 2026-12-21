@@ -8,8 +8,11 @@
  *   content, so the music never stops. It stops only when they pause it or close it.
  * - Cover art: a picture with the same name as the song (Song.mp3 + Song.jpg) wins, then the art saved inside
  *   the mp3 itself, then media/cover.jpg. The song title and artist saved in the mp3 are used when present.
+ * - Albums: each folder inside media/ is an album (media/grow-harder/ shows as "Grow Harder"), with its own
+ *   cover.jpg. Albums play in folder-name order, then any loose files in media/ itself.
  * - Order: files play in name order, so 01_, 02_ ... set the order (the number is hidden in titles).
- *   An optional media/playlist.json ([{"file":"Song.mp3","title":"...","art":"Song.jpg"}, ...]) overrides it.
+ *   An optional media/playlist.json ([{"file":"grow-harder/Song.mp3","title":"...","album":"...","art":"..."}, ...])
+ *   overrides all of this.
  * - Pages that may not show the Mr. Mike avatar (Ark Jordan, F.U.S.S., Hearthland, Fish & Loaves) hide the
  *   cover art and video picture; the sound keeps playing.
  * No packages, no keys. Everything here is public.
@@ -29,6 +32,7 @@ const IMAGE = ['jpg', 'jpeg', 'png', 'webp', 'gif'];
 
 const ext = n => (n.split('.').pop() || '').toLowerCase();
 const stem = n => n.replace(/\.[^.]+$/, '');
+const titleCase = t => t.replace(/\b[a-z]/g, c => c.toUpperCase());
 const pretty = n => stem(n).replace(/^\d+[\s._-]+/, '').replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim();
 const fileUrl = n => new URL(n.split('/').map(encodeURIComponent).join('/'), MEDIA).href;
 const fmt = s => { if (!isFinite(s)) return '0:00'; s = Math.floor(s); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = String(s % 60).padStart(2, '0'); return h ? `${h}:${String(m).padStart(2, '0')}:${x}` : `${m}:${x}`; };
@@ -99,22 +103,25 @@ async function readHead(url, n) {
   for (const p of parts) { const s = p.subarray(0, out.length - o); out.set(s, o); o += s.length; if (o >= out.length) break; }
   return out;
 }
-async function readTags(url) {
-  let b = await readHead(url, 256 * 1024);
+async function readTags(url, needArt) {         // titles sit at the front; the picture is read only when needed
+  let b = await readHead(url, 32 * 1024);
   if (b.length < 10 || ascii(b, 0, 3) !== 'ID3') return null;
+  let t = parseID3(b);
   const need = 10 + syncsafe(b, 6);
-  if (need > b.length && need <= 16 * 1024 * 1024) b = await readHead(url, need);
-  return parseID3(b);
+  if (needArt && !t.art && need > b.length && need <= 16 * 1024 * 1024) t = parseID3(await readHead(url, need));
+  return t;
 }
 
 /* ---------- finding the files ---------- */
-function fromNames(names) {
+const byName = (a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' });
+function fromNames(names, dir = '', album = '') {    // names: the files in one folder; dir: that folder inside media/
+  const path = n => (dir ? dir + '/' : '') + n;
   const art = {}; let cover = '';
-  names.forEach(n => { if (IMAGE.includes(ext(n))) { art[stem(n).toLowerCase()] = fileUrl(n); if (/^(cover|folder|art)$/i.test(stem(n))) cover = fileUrl(n); } });
+  names.forEach(n => { if (IMAGE.includes(ext(n))) { art[stem(n).toLowerCase()] = fileUrl(path(n)); if (/^(cover|folder|art)$/i.test(stem(n))) cover = fileUrl(path(n)); } });
   return names
     .filter(n => VIDEO.includes(ext(n)) || AUDIO.includes(ext(n)))
-    .sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' }))
-    .map(n => ({ file: n, url: fileUrl(n), title: pretty(n), type: VIDEO.includes(ext(n)) ? 'video' : 'audio',
+    .sort(byName)
+    .map(n => ({ file: path(n), url: fileUrl(path(n)), title: pretty(n), album, type: VIDEO.includes(ext(n)) ? 'video' : 'audio',
                  own: art[stem(n).toLowerCase()] || '', cover }));
 }
 async function loadList() {
@@ -126,16 +133,20 @@ async function loadList() {
     if (r.ok) {
       const j = await r.json();
       items = (Array.isArray(j) ? j : (j.items || [])).filter(x => x && x.file).map(x => ({
-        file: x.file, url: /^https?:/.test(x.file) ? x.file : fileUrl(x.file), title: x.title || pretty(x.file), fixedTitle: !!x.title,
+        file: x.file, url: /^https?:/.test(x.file) ? x.file : fileUrl(x.file), title: x.title || pretty(x.file.split('/').pop()), fixedTitle: !!x.title, album: x.album || '',
         type: x.type || (VIDEO.includes(ext(x.file)) ? 'video' : 'audio'),
         own: x.art ? (/^https?:/.test(x.art) ? x.art : fileUrl(x.art)) : '', cover: '' }));
     }
   } catch (e) {}
   if (!items.length) {                               // 2) automatic: ask GitHub what is in the folder
-    try {
-      const r = await fetch(`https://api.github.com/repos/${CFG.owner}/${CFG.repo}/contents/${CFG.folder}?ref=${CFG.branch}`);
-      if (r.ok) items = fromNames((await r.json()).filter(f => f.type === 'file').map(f => f.name));
-    } catch (e) {}
+    const api = p => fetch(`https://api.github.com/repos/${CFG.owner}/${CFG.repo}/contents/${p.split('/').map(encodeURIComponent).join('/')}?ref=${CFG.branch}`)
+      .then(r => r.ok ? r.json() : []).catch(() => []);
+    const top = await api(CFG.folder);
+    const files = list => list.filter(f => f.type === 'file').map(f => f.name);
+    const dirs = top.filter(f => f.type === 'dir').map(f => f.name).sort(byName);
+    const albums = await Promise.all(dirs.map(d => api(`${CFG.folder}/${d}`)));
+    dirs.forEach((d, i) => { items.push(...fromNames(files(albums[i]), d, titleCase(pretty(d)))); });
+    items.push(...fromNames(files(top)));
   }
   if (items.length) store.set(KEY + '.list', { at: Date.now(), items });
   return items;
@@ -211,7 +222,14 @@ function place() {
 
 function render() {
   const ol = q('.mmp-list'); ol.innerHTML = '';
+  const albums = new Set(items.map(x => x.album)).size > 1 || items.some(x => x.album);
   items.forEach((it, i) => {
+    if (albums && (i === 0 || it.album !== items[i - 1].album)) {
+      const h = document.createElement('li'); h.className = 'mmp-album';
+      const n = items.filter(x => x.album === it.album).length;
+      h.textContent = `${it.album || 'More'} · ${n} ${n === 1 ? 'track' : 'tracks'}`;
+      ol.appendChild(h);
+    }
     const li = document.createElement('li'); li.dataset.i = i;
     const b = document.createElement('button');
     const ic = document.createElement('span'); ic.className = 'mmp-ic';
@@ -233,7 +251,7 @@ function showNow() {
   const it = cur(); if (!it) return;
   const a = artOf(it), noart = root.classList.contains('noart');
   q('.mmp-title').textContent = it.title;
-  q('.mmp-sub').textContent = (it.type === 'video' ? 'Video' : 'Audio') + (it.artist ? ' · ' + it.artist : '');
+  q('.mmp-sub').textContent = [it.artist, it.album].filter(Boolean).join(' · ') || (it.type === 'video' ? 'Video' : 'Audio');
   root.classList.toggle('is-video', it.type === 'video');
   root.classList.toggle('has-art', !!a && it.type === 'audio');
   if (a && it.type === 'audio') { if (artImg.getAttribute('src') !== a) artImg.src = a; } else artImg.removeAttribute('src');
@@ -246,8 +264,8 @@ function showNow() {
 }
 function load(i) {
   const it = items[i]; if (!it) return;
-  [...q('.mmp-list').children].forEach(li => li.classList.toggle('on', +li.dataset.i === i));
-  const ol = q('.mmp-list'), li = ol.children[i];   // scroll the playlist only, never the page
+  q('.mmp-list').querySelectorAll('li[data-i]').forEach(li => li.classList.toggle('on', +li.dataset.i === i));
+  const ol = q('.mmp-list'), li = ol.querySelector(`li[data-i="${i}"]`);   // scroll the playlist only, never the page
   if (li) ol.scrollTop = Math.max(0, li.offsetTop - ol.clientHeight / 2 + li.offsetHeight / 2);
   el.src = it.url;
   bar.value = 0; q('.mmp-cur').textContent = '0:00'; q('.mmp-dur').textContent = '0:00';
@@ -297,7 +315,7 @@ async function fillTags() {                        // read the art and titles sa
   for (const i of todo) {
     const it = items[i]; it.tagged = true;
     try {
-      const t = await readTags(it.url);
+      const t = await readTags(it.url, !it.own && !it.cover);
       if (t) { if (t.title && !it.fixedTitle) it.title = t.title; if (t.artist) it.artist = t.artist; if (t.art) it.embedded = t.art; }
     } catch (e) {}
     paintRow(i); if (i === order[pos]) showNow();

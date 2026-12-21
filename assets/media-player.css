@@ -43,6 +43,7 @@ section.listen{padding:0 0 36px}
 .mmp-ic img{width:100%;height:100%;object-fit:cover}
 .mmp.noart .mmp-ic img{display:none}
 .mmp-t{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mmp-album{padding:12px 14px 6px;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--g);font-weight:800}
 .mmp-list li.on .mmp-t{color:var(--g);font-weight:800}
 .mmp-list li.bad .mmp-t{color:#6d675a;text-decoration:line-through}
 /* the tap that turns the sound on */
