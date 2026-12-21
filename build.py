@@ -75,6 +75,7 @@ def page(title, desc, key, body_class, content, depth=0, og_image="assets/signat
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{up}assets/site.css">
+<link rel="stylesheet" href="{up}assets/media-player.css">
 </head>
 <body class="{body_class}">
 <a class="skip" href="#main">Skip to content</a>
@@ -90,6 +91,7 @@ def page(title, desc, key, body_class, content, depth=0, og_image="assets/signat
   <span>&copy; 2026 Mr. Mike and Grow</span>
   <span><a href="{STORE}">Shop on Gumroad</a> &middot; <a href="{up}privacy.html">Privacy</a> &middot; <a href="mailto:gatewaymediaguru@gmail.com">Contact</a></span>
 </div></footer>
+<script src="{up}assets/media-player.js" defer></script>
 </body>
 </html>
 """

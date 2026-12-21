@@ -15,5 +15,15 @@ Add an entry to `content/posts.json` with `"published": true`, then run `python3
 
 A post's link preview (Open Graph image) is its `"image"` if set; otherwise its program's logo from `assets/logos/` (matched on `"program"`), otherwise the signature. The browser-tab icon is the Mr. Mike avatar (`assets/icons/`), except on Ark Jordan, F.U.S.S., Hearthland and Fish & Loaves pages and posts, which use their own logo.
 
+## Media player
+Every page carries the media player (`assets/media-player.js` and `.css`, added by `build.py`). It plays every mp3 and mp4 in the `media/` folder, in name order.
+- On the home page it sits under the intro and starts with the sound off; one tap turns the sound on. On other pages it is a small bar at the bottom, and it keeps playing as visitors move around the site until they pause it or close it.
+- To add a song or video, upload it to `media/` (each file under 100 MB). Start names with `01_`, `02_` ... to set the order; the number is hidden.
+- Albums: each folder inside `media/` is an album, e.g. `media/grow-harder/` shows as "Grow Harder". Put the album's songs and a `cover.jpg` in it. Albums play in folder-name order.
+- Cover art: a picture with the same name (`Song.mp3` + `Song.jpg`) wins, then the art saved inside the mp3, then `media/cover.jpg`. The title and artist saved in the mp3 are shown when present.
+- The home-page section stays hidden while `media/` is empty.
+- On Ark Jordan, F.U.S.S., Hearthland and Fish & Loaves pages the bar hides cover art and video pictures (the avatar rule); the sound keeps playing.
+- `player.html` is a stand-alone copy for embedding in another page: `player.html?folder=media`.
+
 ## Rules
 Follow the Partner Board LOGIC_BOARD rules "Public look", "Public and private", "Funnels: custom HTML pages" and "Social: one post, every platform". Every page goes live only with Michael's yes.

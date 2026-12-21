@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mr. Mike's Media Player</title>
+<!--
+  MR. MIKE AND GROW — MEDIA PLAYER  v1
+  Plays every .mp4 / .mp3 (and other common audio/video) in one folder of the site.
+
+  HOW IT FINDS FILES (first one that works wins):
+    1. <folder>/playlist.json  — optional; lets you set order, titles and art by hand
+    2. The GitHub folder listing for gatewaymediaguru/mrmikeandgrow/<folder>  — automatic
+  ART: put an image with the same name next to a song  (Blast Forward.mp3 + Blast Forward.jpg).
+       A file named cover.jpg / cover.png in the folder is used for any song without its own art.
+  ORDER: files play in name order, so 01_, 02_ ... prefixes set the order (prefix is hidden in titles).
+  MORE THAN ONE PLAYER: player.html?folder=music  or  player.html?folder=videos&title=Hero%20Lab
+-->
+<style>
+:root{--gold:#F5C842;--gold-d:#9a7a12;--ink:#141414;--panel:#1c1c1c;--line:#2a2a2a;--text:#f4f1e8;--mute:#a59f8f}
+*{box-sizing:border-box}
+html,body{margin:0;background:transparent;color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.mp{max-width:980px;margin:0 auto;background:var(--ink);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.mp-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.mp-brand{font-size:12px;letter-spacing:.25em;text-transform:uppercase;color:var(--gold);font-weight:600}
+.mp-count{font-size:12px;color:var(--mute)}
+.mp-body{display:grid;grid-template-columns:minmax(0,1fr) 300px}
+@media (max-width:760px){.mp-body{grid-template-columns:1fr}}
+
+.stage{position:relative;aspect-ratio:16/9;background:#000}
+.stage video{position:absolute;inset:0;width:100%;height:100%;background:#000;object-fit:contain}
+.art{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:18px;
+  background:radial-gradient(circle at 50% 38%,#2b2310 0%,#000 72%)}
+.art.on{display:flex}
+.art img{max-width:62%;max-height:72%;border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.7);object-fit:contain}
+.art .disc{width:42%;max-width:220px;aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:conic-gradient(from 0deg,#1c1c1c,#2e2e2e,#1c1c1c,#2e2e2e,#1c1c1c);border:3px solid var(--gold-d);
+  font-size:clamp(28px,7vw,64px);font-weight:800;color:var(--gold)}
+.playing .art .disc{animation:spin 8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.eq{display:flex;gap:4px;align-items:flex-end;height:28px}
+.eq i{width:6px;height:6px;background:var(--gold);border-radius:2px}
+.playing .eq i{animation:bounce .9s ease-in-out infinite}
+.eq i:nth-child(2){animation-delay:.15s}.eq i:nth-child(3){animation-delay:.3s}.eq i:nth-child(4){animation-delay:.45s}.eq i:nth-child(5){animation-delay:.6s}
+@keyframes bounce{0%,100%{height:6px}50%{height:28px}}
+.bigplay{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.35)}
+.bigplay.on{display:flex}
+.bigplay span{width:76px;height:76px;border-radius:50%;background:var(--gold);color:#000;display:flex;align-items:center;justify-content:center;font-size:30px;padding-left:6px;box-shadow:0 6px 24px rgba(0,0,0,.6)}
+.empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;color:var(--mute);font-size:14px;line-height:1.5}
+
+.info{padding:12px 16px 14px;border-top:1px solid var(--line)}
+.now{display:flex;align-items:center;gap:10px;min-height:24px}
+.kind{font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:#000;background:var(--gold);border-radius:4px;padding:2px 6px;flex:none}
+.title{font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seek{display:flex;align-items:center;gap:10px;margin:10px 0 6px;font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+input[type=range]{flex:1;accent-color:var(--gold);height:4px}
+.ctrls{display:flex;align-items:center;justify-content:center;gap:6px}
+.ctrls button{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;color:var(--text)}
+.ctrls button:hover{background:#1f1f1f}
+.ctrls .main{width:54px;height:54px;background:var(--gold);color:#000;font-size:22px}
+.ctrls .main:hover{background:var(--gold-d)}
+.ctrls .tog.on{color:var(--gold)}
+.ctrls .sp{flex:1}
+
+.list{border-left:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;min-height:0}
+@media (max-width:760px){.list{border-left:0;border-top:1px solid var(--line)}}
+.list-head{padding:10px 14px;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--mute);border-bottom:1px solid var(--line)}
+.list ol{list-style:none;margin:0;padding:4px 0;overflow-y:auto;max-height:430px;flex:1}
+@media (max-width:760px){.list ol{max-height:260px}}
+.list li button{width:100%;display:flex;align-items:center;gap:10px;padding:9px 14px;text-align:left}
+.list li button:hover{background:#1d1d1d}
+.list li.active button{background:#221d0c}
+.list .ic{width:28px;height:28px;flex:none;border-radius:6px;background:#222;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--gold);overflow:hidden}
+.list .ic img{width:100%;height:100%;object-fit:cover}
+.list .t{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.list li.active .t{color:var(--gold);font-weight:700}
+.list li.bad .t{color:#6d675a;text-decoration:line-through}
+.local{padding:8px 14px;border-top:1px solid var(--line);font-size:12px;color:var(--mute)}
+.local label{cursor:pointer;text-decoration:underline}
+.local input{display:none}
+</style>
+</head>
+<body>
+<div class="mp" id="mp" tabindex="0">
+  <div class="mp-head">
+    <div class="mp-brand" id="brand">Mr. Mike's Media</div>
+    <div class="mp-count" id="count">Loading…</div>
+  </div>
+  <div class="mp-body">
+    <div>
+      <div class="stage" id="stage">
+        <video id="el" playsinline preload="metadata"></video>
+        <div class="art" id="art"><img id="artImg" alt=""><div class="disc" id="disc">♪</div><div class="eq"><i></i><i></i><i></i><i></i><i></i></div></div>
+        <button class="bigplay" id="bigplay" aria-label="Play"><span>▶</span></button>
+        <div class="empty" id="empty">Looking for media…</div>
+      </div>
+      <div class="info">
+        <div class="now"><span class="kind" id="kind">—</span><span class="title" id="title">Nothing playing</span></div>
+        <div class="seek"><span id="cur">0:00</span><input type="range" id="bar" min="0" max="1000" value="0" aria-label="Seek"><span id="dur">0:00</span></div>
+        <div class="ctrls">
+          <button class="tog" id="shuf" title="Shuffle" aria-label="Shuffle">⤮</button>
+          <span class="sp"></span>
+          <button id="prev" title="Previous" aria-label="Previous">⏮</button>
+          <button class="main" id="play" title="Play / pause" aria-label="Play">▶</button>
+          <button id="next" title="Next" aria-label="Next">⏭</button>
+          <span class="sp"></span>
+          <button id="mute" title="Mute" aria-label="Mute">🔊</button>
+          <button id="full" title="Full screen" aria-label="Full screen">⛶</button>
+        </div>
+      </div>
+    </div>
+    <div class="list">
+      <div class="list-head">Playlist</div>
+      <ol id="list"></ol>
+      <div class="local">Testing? <label>Preview a folder from this device<input type="file" id="pick" webkitdirectory multiple></label></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ===== SETTINGS — change these if the site moves ===== */
+const CONFIG = {
+  owner:  'gatewaymediaguru',
+  repo:   'mrmikeandgrow',
+  branch: 'main',
+  folder: 'media',          // default folder (repo path from the site root)
+  brand:  "Mr. Mike's Media",
+  autoplayNext: true,       // go to the next file when one ends
+  loopAll: true             // after the last file, start again at the first
+};
+/* ===================================================== */
+
+const P = new URLSearchParams(location.search);
+const FOLDER = (P.get('folder') || CONFIG.folder).replace(/^\/+|\/+$/g,'');
+const BRAND = P.get('title') || CONFIG.brand;
+// Web root of the site: /mrmikeandgrow/ on github.io, / on a custom domain.
+const ROOT = location.hostname.endsWith('github.io') ? `/${CONFIG.repo}/` : '/';
+
+const VIDEO = ['mp4','webm','m4v','mov','ogv'];
+const AUDIO = ['mp3','m4a','aac','wav','ogg','oga','flac','opus'];
+const IMAGE = ['jpg','jpeg','png','webp','gif'];
+
+const $ = id => document.getElementById(id);
+const el = $('el'), mp = $('mp');
+let items = [], order = [], pos = 0, shuffle = false, failStreak = 0, started = false;
+
+const ext  = n => (n.split('.').pop() || '').toLowerCase();
+const stem = n => n.replace(/\.[^.]+$/, '');
+const pretty = n => stem(n).replace(/^\d+[\s._-]+/, '').replace(/[_-]+/g,' ').replace(/\s+/g,' ').trim();
+const enc = p => p.split('/').map(encodeURIComponent).join('/');
+const fmt = s => { if(!isFinite(s)) return '0:00'; s=Math.floor(s); const h=Math.floor(s/3600), m=Math.floor(s%3600/60), x=String(s%60).padStart(2,'0'); return h? `${h}:${String(m).padStart(2,'0')}:${x}` : `${m}:${x}`; };
+
+/* Build a playlist from plain file names (+ a function that turns a name into a URL) */
+function fromNames(names, urlOf){
+  const art = {}; let cover = '';
+  names.forEach(n => { if (IMAGE.includes(ext(n))) { art[stem(n).toLowerCase()] = urlOf(n); if (/^(cover|folder|art)$/i.test(stem(n))) cover = urlOf(n); }});
+  return names
+    .filter(n => VIDEO.includes(ext(n)) || AUDIO.includes(ext(n)))
+    .sort((a,b) => a.localeCompare(b, undefined, {numeric:true, sensitivity:'base'}))
+    .map(n => ({ title: pretty(n), url: urlOf(n), type: VIDEO.includes(ext(n)) ? 'video' : 'audio',
+                 art: art[stem(n).toLowerCase()] || cover }));
+}
+
+async function loadSite(){
+  const base = `${ROOT}${enc(FOLDER)}/`;
+  // 1) optional hand-made playlist.json
+  try {
+    const r = await fetch(base + 'playlist.json', {cache:'no-cache'});
+    if (r.ok) {
+      const j = await r.json(); const list = Array.isArray(j) ? j : (j.items || []);
+      const out = list.filter(x => x && x.file).map(x => ({
+        title: x.title || pretty(x.file), url: /^https?:/.test(x.file) ? x.file : base + enc(x.file),
+        type: x.type || (VIDEO.includes(ext(x.file)) ? 'video' : 'audio'),
+        art: x.art ? (/^https?:/.test(x.art) ? x.art : base + enc(x.art)) : '' }));
+      if (out.length) return out;
+    }
+  } catch(e) {}
+  // 2) automatic: ask GitHub what is in the folder
+  try {
+    const r = await fetch(`https://api.github.com/repos/${CONFIG.owner}/${CONFIG.repo}/contents/${enc(FOLDER)}?ref=${CONFIG.branch}`);
+    if (r.ok) {
+      const j = await r.json();
+      return fromNames(j.filter(f => f.type === 'file').map(f => f.name), n => base + enc(n));
+    }
+  } catch(e) {}
+  return [];
+}
+
+function setItems(list, note){
+  items = list; failStreak = 0;
+  order = items.map((_,i)=>i); if (shuffle) mix();
+  pos = 0; render();
+  $('count').textContent = items.length ? `${items.length} file${items.length>1?'s':''}${note?' · '+note:''}` : 'No media yet';
+  if (!items.length) { $('empty').style.display='flex'; $('empty').textContent = `No audio or video found in “${FOLDER}”. Add .mp4 or .mp3 files to that folder.`; return; }
+  $('empty').style.display='none';
+  load(order[0], false);
+}
+
+function render(){
+  $('list').innerHTML = '';
+  items.forEach((it,i) => {
+    const li = document.createElement('li'); li.dataset.i = i;
+    const b = document.createElement('button');
+    const ic = document.createElement('span'); ic.className = 'ic';
+    if (it.art) { const im = new Image(); im.src = it.art; im.alt=''; im.loading='lazy'; ic.appendChild(im); } else ic.textContent = it.type==='video' ? '▶' : '♪';
+    const t = document.createElement('span'); t.className='t'; t.textContent = it.title;
+    b.append(ic,t); b.onclick = () => { pos = order.indexOf(i); load(i, true); };
+    li.appendChild(b); $('list').appendChild(li);
+  });
+}
+
+function load(i, autoplay){
+  const it = items[i]; if (!it) return;
+  [...$('list').children].forEach(li => li.classList.toggle('active', +li.dataset.i === i));
+  $('list').children[i]?.scrollIntoView({block:'nearest'});
+  $('title').textContent = it.title;
+  $('kind').textContent = it.type === 'video' ? 'Video' : 'Audio';
+  const audio = it.type === 'audio';
+  $('art').classList.toggle('on', audio);
+  $('artImg').style.display = audio && it.art ? '' : 'none';
+  $('disc').style.display  = audio && !it.art ? '' : 'none';
+  if (audio && it.art) $('artImg').src = it.art;
+  $('disc').textContent = (it.title[0] || '♪').toUpperCase();
+  if (!audio && it.art) el.poster = it.art; else el.removeAttribute('poster');
+  el.src = it.url;
+  $('bar').value = 0; $('cur').textContent = '0:00'; $('dur').textContent = '0:00';
+  if ('mediaSession' in navigator) {
+    navigator.mediaSession.metadata = new MediaMetadata({ title: it.title, artist: BRAND,
+      artwork: it.art ? [{src: new URL(it.art, location.href).href}] : [] });
+  }
+  if (autoplay || started) go(); else $('bigplay').classList.add('on');
+}
+
+function go(){
+  el.play().then(() => { started = true; $('bigplay').classList.remove('on'); })
+           .catch(() => $('bigplay').classList.add('on'));   // browser wants a tap first
+}
+function toggle(){ if (!items.length) return; el.paused ? go() : el.pause(); }
+function step(d){
+  if (!items.length) return;
+  if (d < 0 && el.currentTime > 3) { el.currentTime = 0; return; }
+  let n = pos + d;
+  if (n >= order.length) { if (!CONFIG.loopAll && d>0 && !el.error) return; n = 0; }
+  if (n < 0) n = order.length - 1;
+  pos = n; load(order[pos], true);
+}
+function mix(){
+  const cur = order[pos] ?? 0, rest = order.filter(x => x !== cur);
+  for (let i = rest.length-1; i > 0; i--) { const j = Math.floor(Math.random()*(i+1)); [rest[i],rest[j]] = [rest[j],rest[i]]; }
+  order = [cur, ...rest]; pos = 0;
+}
+
+/* Events */
+el.addEventListener('play',  () => { mp.classList.add('playing');    $('play').textContent='❚❚'; $('play').setAttribute('aria-label','Pause'); });
+el.addEventListener('pause', () => { mp.classList.remove('playing'); $('play').textContent='▶';  $('play').setAttribute('aria-label','Play'); });
+el.addEventListener('loadedmetadata', () => { $('dur').textContent = fmt(el.duration); failStreak = 0; });
+el.addEventListener('timeupdate', () => { if (el.duration) { $('bar').value = el.currentTime / el.duration * 1000; $('cur').textContent = fmt(el.currentTime); }});
+el.addEventListener('ended', () => { if (CONFIG.autoplayNext) step(1); });
+el.addEventListener('error', () => {                 // skip files that will not play
+  const i = order[pos]; $('list').children[i]?.classList.add('bad');
+  if (++failStreak < items.length) setTimeout(() => step(1), 800);
+  else { $('empty').style.display='flex'; $('empty').textContent='These files could not be played in this browser.'; }
+});
+el.addEventListener('click', toggle);
+$('bar').addEventListener('input', e => { if (el.duration) el.currentTime = e.target.value / 1000 * el.duration; });
+$('play').onclick = toggle; $('bigplay').onclick = go;
+$('next').onclick = () => step(1); $('prev').onclick = () => step(-1);
+$('shuf').onclick = () => { shuffle = !shuffle; $('shuf').classList.toggle('on', shuffle);
+  if (shuffle) mix(); else { pos = order[pos]; order = items.map((_,i)=>i); } };
+$('mute').onclick = () => { el.muted = !el.muted; $('mute').textContent = el.muted ? '🔇' : '🔊'; };
+$('full').onclick = () => { const t = $('stage'); (document.fullscreenElement ? document.exitFullscreen() : (t.requestFullscreen || t.webkitRequestFullscreen || (()=>el.webkitEnterFullscreen?.())).call(t)); };
+mp.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return;
+  if (e.code === 'Space') { e.preventDefault(); toggle(); }
+  if (e.code === 'ArrowRight') step(1);
+  if (e.code === 'ArrowLeft')  step(-1);
+});
+if ('mediaSession' in navigator) {
+  navigator.mediaSession.setActionHandler('nexttrack', () => step(1));
+  navigator.mediaSession.setActionHandler('previoustrack', () => step(-1));
+}
+
+/* Preview a folder from your own device (nothing is uploaded) */
+$('pick').addEventListener('change', e => {
+  const files = [...e.target.files]; if (!files.length) return;
+  const map = {}; files.forEach(f => map[f.name] = URL.createObjectURL(f));
+  started = false; setItems(fromNames(Object.keys(map), n => map[n]), 'device preview');
+});
+
+$('brand').textContent = BRAND;
+loadSite().then(list => setItems(list));
+</script>
+</body>
+</html>
