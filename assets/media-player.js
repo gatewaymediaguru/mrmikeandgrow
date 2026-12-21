@@ -120,7 +120,7 @@ function fromNames(names, dir = '', album = '') {    // names: the files in one 
   names.forEach(n => { if (IMAGE.includes(ext(n))) { art[stem(n).toLowerCase()] = fileUrl(path(n)); if (/^(cover|folder|art)$/i.test(stem(n))) cover = fileUrl(path(n)); } });
   return names
     .filter(n => VIDEO.includes(ext(n)) || AUDIO.includes(ext(n)))
-    .sort(byName)
+    .sort((a, b) => byName(stem(a).replace(/_+/g, ' '), stem(b).replace(/_+/g, ' ')))   // "Song" before "Song II"
     .map(n => ({ file: path(n), url: fileUrl(path(n)), title: pretty(n), album, type: VIDEO.includes(ext(n)) ? 'video' : 'audio',
                  own: art[stem(n).toLowerCase()] || '', cover }));
 }
