@@ -1,0 +1,47 @@
+# Site checks: free, no AI, no keys. Every pull request, every push to main, and Mondays.
+# Actions and tools are pinned to one exact version; upgrades come as pull requests.
+name: checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "20 13 * * 1"
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Site shield (public-safe files, no keys, no private details, whole history)
+        run: |
+          python3 .github/scripts/shield.py --self-test
+          python3 .github/scripts/shield.py --history
+      - name: The built pages match their sources
+        run: |
+          python3 build.py
+          git diff --exit-code --stat
+      - name: Scan all history for keys (gitleaks, MIT)
+        run: |
+          go install github.com/zricethezav/gitleaks/v8@v8.30.1
+          "$(go env GOPATH)/bin/gitleaks" git --redact --no-banner .
+      - name: Check the workflows themselves (zizmor, MIT)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 -m venv /tmp/z
+          /tmp/z/bin/pip install --quiet zizmor==1.33.1
+          /tmp/z/bin/zizmor --offline .github

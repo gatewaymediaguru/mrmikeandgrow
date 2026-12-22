@@ -4,6 +4,8 @@ The public home page for Mr. Mike: blog, shop links, bio, and the In The Air and
 
 **Everything in this repo is public.** Never add keys, webhook addresses, private documents, or anything about the private layer of the ecosystem.
 
+**Unmerged branches and pull requests are public too.** Nothing unfinished or held goes here; see `CLAUDE.md`. `.github/scripts/shield.py` checks every pull request.
+
 ## How it's built
 - `content/pages/*.html`: page bodies. The first line holds the title, description, menu key and color theme.
 - `content/posts.json`: blog posts, newest first. Each one becomes `posts/<slug>.html`.
