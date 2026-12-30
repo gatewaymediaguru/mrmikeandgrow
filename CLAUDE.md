@@ -16,3 +16,6 @@ Tell Michael at once. A key is revoked and replaced first. Removing the file doe
 
 ## How to change the site
 Branch, pull request, green `checks`, review, merge. `main` is what visitors see, so merging is publishing: a new page goes live only with Michael's yes. Edit `content/`, run `python3 build.py`, commit both.
+
+## End of every session
+Close with three lines for Michael: DID (what finished), NEXT (the next step and who owns it) and NEEDS MICHAEL (the one thing waiting on him, or none). Post them where the private repo's CLAUDE.md says, never in this repo.
