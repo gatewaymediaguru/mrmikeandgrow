@@ -1,0 +1,54 @@
+# Publishes one approved blog post (WO-062). Make scenario 10_ARBOL_Post_Everywhere sends it after Michael ticks
+# Approved on the post queue; that tick is the yes. Nobody else can start this: it needs write access to the repo.
+# No AI, no keys. This log is public, so no step prints the post.
+# Refused or broken posts change nothing. With dry_run it checks and builds, then throws the result away.
+name: publish-post
+
+on:
+  repository_dispatch:
+    types: [publish-post]
+
+permissions: {}
+
+concurrency:
+  group: publish-post   # one post at a time
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write   # commits the new page
+      pages: write      # asks GitHub Pages to rebuild; a push made by a workflow does not do that by itself
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Check the post and build its page
+        id: add
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 -m venv /tmp/v
+          /tmp/v/bin/pip install --quiet pillow==13.0.0
+          /tmp/v/bin/python .github/scripts/add_post.py --self-test
+          /tmp/v/bin/python .github/scripts/add_post.py
+      - name: Site shield on the result
+        run: |
+          git add -A .
+          python3 .github/scripts/shield.py
+      - name: Publish
+        if: steps.add.outputs.changed == 'yes' && steps.add.outputs.dry == 'no'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SLUG: ${{ steps.add.outputs.slug }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit --quiet -m "Post: $SLUG"
+          auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
+          echo "::add-mask::$auth"
+          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $auth" push --quiet origin HEAD:main
+          gh api --silent -X POST "repos/$GITHUB_REPOSITORY/pages/builds"

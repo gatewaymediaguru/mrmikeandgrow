@@ -107,3 +107,4 @@ table.l td.n{text-align:right;white-space:nowrap}
 .muted{color:var(--muted)}
 @media print{header.site,footer.site,.tabs,.noprint{display:none!important}.panel{border:0}body{background:#fff}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.post-pic{display:block;width:100%;height:auto;border-radius:12px;margin:0 0 1.25rem}

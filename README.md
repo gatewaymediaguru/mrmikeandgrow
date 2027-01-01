@@ -13,7 +13,9 @@ The public home page for Mr. Mike: blog, shop links, bio, and the In The Air and
 - Run `python3 build.py` (no packages needed), then commit the built `.html` files and `sitemap.xml`.
 
 ## Adding a post
-Add an entry to `content/posts.json` with `"published": true`, then run `python3 build.py`. Arbol's post-everywhere flow (work orders WO-061 and WO-062) does this automatically for approved posts.
+Add an entry to `content/posts.json` with `"published": true`, then run `python3 build.py`. To take a post down, set its `"published"` to `false`, delete `posts/<slug>.html`, and rebuild.
+
+**Automatic posts (WO-061, WO-062).** When Michael ticks Approved on the post queue, Make starts `.github/workflows/publish-post.yml` with that one post. `.github/scripts/add_post.py` checks it (shield rules, retired words, safe links), re-saves its picture without camera details, rebuilds the site and publishes the page. A post that breaks a rule is refused and nothing changes. The log is public, so it names the rule and never shows the post. In the post text a blank line starts a paragraph, `- ` makes a list, `## ` a heading and `**bold**` bold.
 
 A post's link preview (Open Graph image) is its `"image"` if set; otherwise its program's logo from `assets/logos/` (matched on `"program"`), otherwise the signature. The browser-tab icon is the Mr. Mike avatar (`assets/icons/`), except on Ark Jordan, F.U.S.S., Hearthland and Fish & Loaves pages and posts, which use their own logo.
 
