@@ -118,8 +118,12 @@ def main():
         if p.get("cta_url"):
             cta = f'<div class="actions"><a class="btn gold" href="{html.escape(p["cta_url"])}">{html.escape(p.get("cta_text","Learn more"))}</a></div>'
         pic = f'<img class="post-pic" src="../{html.escape(p["image"])}" alt="{html.escape(p.get("image_alt", ""))}">' if p.get("image") else ""
+        vid = ""
+        if p.get("video"):  # a video made for this post; "video_poster" is the still shown before play
+            vid = (f'<figure class="post-video"><video controls playsinline preload="metadata" poster="../{html.escape(p.get("video_poster", ""))}" aria-label="{html.escape(p.get("video_label", p["title"]))}">'
+                   f'<source src="../{html.escape(p["video"])}" type="video/mp4"></video><figcaption>{html.escape(p.get("video_note", ""))}</figcaption></figure>')
         body = (f'<article class="post"><p class="eyebrow">{html.escape(p["program"])}</p><h1>{html.escape(p["title"])}</h1>'
-                f'<p class="meta">{html.escape(p["date_label"])} &middot; Mr. Mike</p>{pic}{p["body_html"]}{cta}'
+                f'<p class="meta">{html.escape(p["date_label"])} &middot; Mr. Mike</p>{pic}{vid}{p["body_html"]}{cta}'
                 f'<p><a href="../blog.html">&larr; All posts</a></p></article>')
         (ROOT / "posts" / f'{p["slug"]}.html').write_text(page(p["title"], p["summary"], "blog", p.get("body_class", ""), body, depth=1, og_image=post_image(p), icon=icon_for(p.get("program"), p["title"])))
     urls = ["index.html", "blog.html", "shop.html", "tools.html", "ark-jordan-ready.html", "about.html", "in-the-air.html", "birthdays.html", "gateway-mogul-media.html"] + [f'posts/{p["slug"]}.html' for p in posts]
