@@ -30,6 +30,7 @@ jobs:
         run: |
           python3 .github/scripts/shield.py --self-test
           python3 .github/scripts/shield.py --history
+          python3 .github/scripts/add_post.py --self-test
       - name: The built pages match their sources
         run: |
           python3 build.py

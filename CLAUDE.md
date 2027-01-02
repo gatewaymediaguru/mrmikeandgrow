@@ -16,3 +16,5 @@ Tell Michael at once. A key is revoked and replaced first. Removing the file doe
 
 ## How to change the site
 Branch, pull request, green `checks`, review, merge. `main` is what visitors see, so merging is publishing: a new page goes live only with Michael's yes. Edit `content/`, run `python3 build.py`, commit both.
+
+One exception: `publish-post.yml` commits an approved blog post straight to `main`. Michael's tick in the post queue is the yes for that one post. It can add a post and its picture, nothing else.
